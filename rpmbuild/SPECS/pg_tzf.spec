@@ -8,16 +8,13 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	0.3.1
-Release:	2PGSTY%{?dist}
+Version:	0.4.0
+Release:	1PGSTY%{?dist}
 Summary:	Fast PG extension to lookup timezone name by GPS coordinates
 License:	MIT AND ODbL-1.0
 URL:		https://github.com/ringsaturn/pg-tzf
 Source0:	pg-tzf-%{version}.tar.gz
-#		https://github.com/ringsaturn/pg-tzf/archive/refs/tags/v0.3.1.tar.gz
-#		v0.3.1 commit 31db8500308f8c01c7b4525da24ba68b9432c4b7
-Patch0:		pg-tzf-0.3.1.patch
-Patch1:         pg-tzf-0.3.1-pgrx-0.20.1.patch
+#		https://github.com/ringsaturn/pg-tzf/archive/refs/tags/v0.4.0.tar.gz
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:	cargo clang rust rustfmt
@@ -28,9 +25,6 @@ Resolve IANA timezone names from longitude/latitude coordinates in PostgreSQL.
 
 %prep
 %setup -q -n %{srcdir}
-patch -p1 --fuzz=0 < %{PATCH0}
-
-%patch -P1 -p1
 
 %build
 export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.0}"
@@ -51,9 +45,6 @@ cargo fetch --locked
 
 export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,--no-gc-sections"
 CARGO_NET_OFFLINE=true cargo pgrx package -v --no-default-features --features pg%{pgmajorversion} --pg-config %{pginstdir}/bin/pg_config
-PKG_ROOT=target/release/%{pname}-pg%{pgmajorversion}/usr/pgsql-%{pgmajorversion}
-EXT_DIR=$PKG_ROOT/share/extension
-cp -f tzf--0.3.0--0.3.1.sql "$EXT_DIR/"
 test "$LOCK_BEFORE" = "$(sha256sum Cargo.lock | awk '{print $1}')" || {
 	echo "Cargo.lock changed during package" >&2
 	exit 1
@@ -75,6 +66,9 @@ cp -a %{_builddir}/%{srcdir}/target/release/%{pname}-pg%{pgmajorversion}/usr/pgs
 %exclude /usr/lib/.build-id
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 0.4.0-1PGSTY
+- Update to 0.4.0 with upstream pgrx 0.20.1 and PostgreSQL 19 support.
+
 * Mon Nov 23 2026 Ruohang Feng <rh@vonng.com> - 0.3.1-2PGSTY
 - Build with pgrx and cargo-pgrx 0.20.1 on Rust 1.100.0.
 

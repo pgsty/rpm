@@ -7,13 +7,13 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	0.6.1
+Version:	0.6.2
 Release:	1PGSTY%{?dist}
 Summary:	Copy to/from Parquet in S3 from within PostgreSQL
 License:	PostgreSQL
 URL:		https://github.com/CrunchyData/pg_parquet
 Source0:	pg_parquet-v%{version}.tar.gz
-Patch0:		pg-parquet-0.6.1-pgrx-0.20.1.patch
+Patch0:		pg-parquet-0.6.2-pgrx-0.20.1.patch
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:	cargo clang clang-devel rust rustfmt gcc gcc-c++ make cmake openssl-devel pkgconfig
@@ -45,7 +45,7 @@ if [ "$CURRENT_PGRX" != "$PGRX_VERSION" ]; then
 	echo "cargo-pgrx $PGRX_VERSION is required; run pig build pgrx -v $PGRX_VERSION before building" >&2
 	exit 1
 fi
-LOCK_EXPECTED=a1944e771f092479f581fea23d1377a174d83f1e941abcecfc48ce5f4b75ec2f
+LOCK_EXPECTED=526b8bc4aaac9868cef71eca5ca3ba21e1ea861a4fc4f975c5ca10f14c42b9e6
 LOCK_BEFORE=$(sha256sum Cargo.lock | cut -d ' ' -f1)
 if [ "$LOCK_BEFORE" != "$LOCK_EXPECTED" ]; then
 	echo "unexpected Cargo.lock checksum: $LOCK_BEFORE" >&2
@@ -78,6 +78,9 @@ cp -a "$PACKAGE_DIR/share/extension/"%{pname}*.sql %{buildroot}%{pginstdir}/shar
 %exclude /usr/lib/.build-id
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 0.6.2-1PGSTY
+- Update to upstream 0.6.2.
+
 * Mon Nov 23 2026 Ruohang Feng <rh@vonng.com> - 0.6.1-1PGSTY
 - Build with pgrx and cargo-pgrx 0.20.1 on Rust 1.100.0.
 

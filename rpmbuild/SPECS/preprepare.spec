@@ -19,8 +19,8 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	0.9
-Release:	3PGSTY%{?dist}
+Version:	0.10
+Release:	1PGSTY%{?dist}
 Summary:	PostgreSQL prepare statements made pooling friendly
 License:	PostgreSQL
 URL:		https://github.com/dimitri/preprepare
@@ -59,6 +59,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} install D
 %endif
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 0.10-1PGSTY
+- Update to upstream 0.10.
+
 * Mon Nov 23 2026 Vonng <rh@vonng.com> - 0.9-3PGSTY
 - Supersede the published split-bitcode build with a distinct RPM release.
 

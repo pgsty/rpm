@@ -24,13 +24,12 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        2.3.3
+Version:        2.4.0
 Release:        1PGSTY%{?dist}
 Summary:        PostgreSQL foreign data wrapper for Hive-compatible servers
 License:        PostgreSQL
 URL:            https://github.com/EnterpriseDB/hdfs_fdw
 Source0:        https://github.com/EnterpriseDB/hdfs_fdw/archive/refs/tags/v%{version}.tar.gz#/%{sname}-%{version}.tar.gz
-Patch0:         hdfs_fdw-2.3.3-pg19-version-check.patch
 ExclusiveArch:  x86_64 aarch64
 
 BuildRequires:  gcc-c++ make libxml2-devel
@@ -49,7 +48,7 @@ native JNI library and Java bridge are included. Supply a compatible Hive
 JDBC driver on the PostgreSQL server and configure the JVM and class paths.
 
 %prep
-%autosetup -n %{sname}-%{version} -p1
+%setup -q -n %{sname}-%{version}
 
 %build
 %set_build_flags
@@ -84,5 +83,8 @@ install -m 0644 libhive/jdbc/HiveJdbcClient-1.0.jar %{buildroot}%{pginstdir}/lib
 %{pginstdir}/share/extension/%{sname}--*.sql
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 2.4.0-1PGSTY
+- Update to upstream 2.4.0.
+
 * Tue Nov 24 2026 PGSTY Packaging - 2.3.3-1PGSTY
 - Trial PG19 gap build using the upstream sources and the version-gate patch.

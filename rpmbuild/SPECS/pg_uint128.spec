@@ -35,13 +35,12 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	1.3.0
+Version:	1.4.0
 Release:        1PGSTY%{?dist}
 Summary:	A PostgreSQL extension that adds native support for unsigned integers and 128-bit signed/unsigned integer types.
 License:	PostgreSQL
 URL:		https://github.com/pg-uint/pg-uint128
 Source0:	pg-uint128-%{version}.tar.gz
-Patch0:        pg_uint128-1.3.0-pg19-int8-datum.patch
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 %if 0%{?rhel} == 8
@@ -60,7 +59,6 @@ with arithmetic, comparison, casts, aggregates and range operators.
 
 %prep
 %setup -q -n pg-uint128-%{version}
-%patch -P 0 -p1
 
 %build
 %if 0%{?rhel} == 8
@@ -88,6 +86,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{pgxs_rpath_arg} %{pgxs_
 %endif
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 1.4.0-1PGSTY
+- Update to upstream 1.4.0.
+
 * Sat Nov 21 2026 Ruohang Feng <rh@vonng.com> - 1.3.0-1PGSTY
 - Update to upstream 1.3.0.
 - Use upstream operator fixes; retire the superseded 1.2.0 backports.

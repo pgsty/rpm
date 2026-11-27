@@ -7,13 +7,12 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	0.1.3
-Release:	4PGSTY%{?dist}
+Version:	0.1.4
+Release:	1PGSTY%{?dist}
 Summary:	Render HTML in SQL
 License:	MIT
-URL:		https://github.com/Vonng/pg_render
+URL:		https://github.com/mkaski/pg_render
 Source0:    %{sname}-%{version}.tar.gz
-Patch0:         pg-render-0.1.3-pgrx-0.20.1.patch
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:	cargo clang rust rustfmt
@@ -24,8 +23,6 @@ Render engine extension for PostgreSQL.
 
 %prep
 %setup -q -n %{sname}-%{version}
-
-%patch -P0 -p1
 
 %build
 export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.0}"
@@ -65,6 +62,9 @@ cp -a %{_builddir}/%{sname}-%{version}/target/release/%{pname}-pg%{pgmajorversio
 %exclude /usr/lib/.build-id
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 0.1.4-1PGSTY
+- Update to 0.1.4 with upstream pgrx 0.20.1 and PostgreSQL 19 support.
+
 * Mon Nov 23 2026 Ruohang Feng <rh@vonng.com> - 0.1.3-4PGSTY
 - Build with pgrx and cargo-pgrx 0.20.1 on Rust 1.100.0.
 

@@ -7,12 +7,11 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	0.4.0
-Release:	5PGSTY%{?dist}
+Version:	0.5.0
+Release:	1PGSTY%{?dist}
 Summary:	Execute SQL now and get the results later.
 License:	PostgreSQL
 Source0:    pg_later-%{version}.tar.gz
-Patch0:         pg-later-0.4.0-pgrx-0.20.1.patch
 URL:		https://github.com/ChuckHend/pg_later
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
@@ -25,8 +24,6 @@ A postgres extension to execute queries asynchronously. Built on pgmq.
 
 %prep
 %setup -q -n %{sname}-%{version}
-
-%patch -P0 -p1
 
 %build
 export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.0}"
@@ -66,6 +63,9 @@ cp -a %{_builddir}/%{sname}-%{version}/target/release/%{pname}-pg%{pgmajorversio
 %exclude /usr/lib/.build-id
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 0.5.0-1PGSTY
+- Update to 0.5.0 with upstream pgrx 0.20.1 and PostgreSQL 19 support.
+
 * Mon Nov 23 2026 Ruohang Feng <rh@vonng.com> - 0.4.0-5PGSTY
 - Build with pgrx and cargo-pgrx 0.20.1 on Rust 1.100.0.
 

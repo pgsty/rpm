@@ -8,14 +8,13 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        0.1.1
-Release:        2PGSTY%{?dist}
+Version:        0.1.2
+Release:        1PGSTY%{?dist}
 Summary:        S3-compatible object storage inside PostgreSQL
 License:        Apache-2.0
 URL:            https://github.com/pgsty/pgs3
 Source0:        %{sname}-%{version}.tar.gz
-Patch0:         pgs3-0.1.1-pgrx-0.20.1.patch
-#               https://github.com/pgsty/pgs3/releases/tag/v0.1.1
+#               https://github.com/pgsty/pgs3/releases/tag/v0.1.2
 
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:  cargo clang rustfmt
@@ -30,8 +29,6 @@ Full endpoint functionality requires pgs3 in shared_preload_libraries.
 %prep
 %setup -q -n %{srcdir}
 grep -Eq '^version[[:space:]]*=[[:space:]]*"%{version}"[[:space:]]*$' Cargo.toml
-
-%patch -P0 -p1
 
 %build
 export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.0}"
@@ -74,6 +71,9 @@ cp -a "$PKGROOT%{pginstdir}/share/extension/%{pname}"--*.sql %{buildroot}%{pgins
 %exclude /usr/lib/.build-id/*
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 0.1.2-1PGSTY
+- Update to 0.1.2 with upstream pgrx 0.20.1 and PostgreSQL 19 support.
+
 * Mon Nov 23 2026 Ruohang Feng <rh@vonng.com> - 0.1.1-2PGSTY
 - Build with pgrx and cargo-pgrx 0.20.1 on Rust 1.100.0.
 

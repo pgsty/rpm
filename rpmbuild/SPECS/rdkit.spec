@@ -19,7 +19,7 @@ Source0:        rdkit-Release_%{upstream_version}.tar.gz
 Source1:        better-enums-0.11.3-enum.h
 # mirrored from the upstream better-enums 0.11.3 header used by RDKit
 Source2:        RingDecomposerLib-1.1.3_rdkit.tar.gz
-Patch0:         rdkit-202609.2-offline.patch
+Patch0:         rdkit-202609.3-offline.patch
 Patch2:         rdkit-202609.2-boost175.patch
 
 BuildRequires:  postgresql%{pgmajorversion}-devel

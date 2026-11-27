@@ -19,8 +19,8 @@
 %endif
 
 Name:		%{pname}_%{pgmajorversion}
-Version:	7.10
-Release:	7PGSTY%{?dist}
+Version:	7.11
+Release:	1PGSTY%{?dist}
 Summary:	SI Units for PostgreSQL
 License:	GPL-3.0-or-later
 URL:		https://github.com/df7cb/postgresql-unit
@@ -65,6 +65,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} install D
 %endif
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 7.11-1PGSTY
+- Update to upstream 7.11.
+
 * Fri Aug 14 2026 Vonng <rh@vonng.com> - 7.10-7PGSTY
 - Align LLVM dependencies and the PGXS enablement toggle with pgrpms
 - Merge extension bitcode into the main package and retire the llvmjit subpackage

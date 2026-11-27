@@ -6,13 +6,13 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        0.5.10
+Version:        0.5.11
 Release:        1PGSTY%{?dist}
 Summary:        Executable SQL assertions with recorded verification history
 License:        Apache-2.0
 URL:            https://github.com/Manuelreyesbravo/pg_living_assertions
 Source0:        %{sname}-%{version}.tar.gz
-# Upstream tag source: https://codeload.github.com/Manuelreyesbravo/pg_living_assertions/tar.gz/refs/tags/v0.5.10
+# Upstream tag source: https://codeload.github.com/Manuelreyesbravo/pg_living_assertions/tar.gz/refs/tags/v0.5.11
 BuildArch:      noarch
 
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
@@ -39,6 +39,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} install DESTDIR=%{buildroot} DOCS=
 %{pginstdir}/share/extension/%{sname}--*.sql
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 0.5.11-1PGSTY
+- Update to upstream 0.5.11.
+
 * Sat Oct 10 2026 Vonng <rh@vonng.com> - 0.5.10-1PGSTY
 - Update to upstream 0.5.10 and its Apache-2.0 license.
 - Retain the complete SQL upgrade chain and architecture-independent payload.

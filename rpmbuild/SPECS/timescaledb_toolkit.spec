@@ -7,14 +7,14 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	1.28.0
+Version:	1.29.0
 Release:	1PGSTY%{?dist}
 Summary:	Analytical hyperfunctions for PostgreSQL and TimescaleDB
 License:	LicenseRef-Timescale
 URL:		https://github.com/timescale/timescaledb-toolkit
 Source0:	%{sname}-%{version}.tar.gz
-#           https://codeload.github.com/timescale/timescaledb-toolkit/tar.gz/refs/tags/1.28.0
-Patch0:		timescaledb-toolkit-1.28.0-pgrx-0.20.1.patch
+#           https://codeload.github.com/timescale/timescaledb-toolkit/tar.gz/refs/tags/1.29.0
+Patch0:		timescaledb-toolkit-1.29.0-pgrx-0.20.1.patch
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:	cargo clang rust rustfmt gcc make pkgconfig openssl-devel
@@ -80,6 +80,9 @@ install -m 644 LICENSE NOTICE %{buildroot}%{_licensedir}/%{name}/
 %exclude /usr/lib/.build-id
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 1.29.0-1PGSTY
+- Update to upstream 1.29.0.
+
 * Mon Nov 23 2026 Ruohang Feng <rh@vonng.com> - 1.28.0-1PGSTY
 - Build with pgrx and cargo-pgrx 0.20.1 on Rust 1.100.0.
 

@@ -1,8 +1,8 @@
 %global sname mongo_fdw
 
 %global mongofdwmajver 5
-%global mongofdwmidver 5
-%global mongofdwminver 3
+%global mongofdwmidver 6
+%global mongofdwminver 0
 %global relver %{mongofdwmajver}_%{mongofdwmidver}_%{mongofdwminver}
 %global pginstdir /usr/pgsql-%{pgmajorversion}
 
@@ -21,8 +21,7 @@ License:	PostgreSQL AND LGPL-3.0-only
 Summary:	PostgreSQL foreign data wrapper for MongoDB
 URL:		https://github.com/EnterpriseDB/%{sname}
 Source0:	%{sname}-REL-%{relver}.tar.gz
-Patch0:		mongo_fdw-5.5.3-system-libraries.patch
-Patch1:		mongo_fdw-5.5.3-pg19-compat.patch
+Patch0:		mongo_fdw-5.6.0-system-libraries.patch
 
 BuildRequires:	postgresql%{pgmajorversion}-devel
 BuildRequires:	json-c-devel pkgconfig
@@ -52,8 +51,6 @@ This PostgreSQL extension implements a Foreign Data Wrapper (FDW) for MongoDB.
 %prep
 %setup -q -n %{sname}-REL-%{relver}
 patch -p1 --fuzz=0 < %{PATCH0}
-
-%patch -P 1 -p1
 
 %build
 # Use the packaged MongoDB and JSON libraries; autogen.sh downloads and
@@ -95,6 +92,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} -f Makefile USE_PGXS=1 %{
 %endif
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 5.6.0-1PGSTY
+- Update to upstream 5.6.0.
+
 * Sat Nov 21 2026 Vonng <rh@vonng.com> - 5.5.3-1PGSTY
 - Support PostgreSQL 19 compilation and preserve legacy MongoDB JSON output.
 

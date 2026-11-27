@@ -1,5 +1,5 @@
 %global sname rdkit
-%global upstream_version 2026_09_2
+%global upstream_version 2026_09_3
 %global pginstdir /usr/pgsql-%{pgmajorversion}
 # Each PG cartridge must remain debuggable with the final shared runtime RPM.
 # Cross-file DWZ would give every PG build a different file under the same NVR.
@@ -10,7 +10,7 @@
 %endif
 
 Name:           %{sname}
-Version:        202609.2
+Version:        202609.3
 Release:        1PGSTY%{?dist}
 Summary:        RDKit runtime libraries and PostgreSQL cartridge with InChI enabled
 License:        BSD-3-Clause
@@ -167,6 +167,9 @@ patchelf --remove-rpath %{buildroot}%{pginstdir}/lib/rdkit.so
 %{pginstdir}/share/extension/rdkit--*.sql
 
 %changelog
+* Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 202609.3-1PGSTY
+- Update to upstream 202609.3.
+
 * Thu Nov 05 2026 Vonng <rh@vonng.com> - 202609.2-1PGSTY
 - Update runtime, Python bindings and PostgreSQL cartridges to RDKit 2026.09.2
 - Rebase offline packaging against the upstream Catch2 and Python fixes

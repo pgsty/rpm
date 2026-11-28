@@ -625,6 +625,10 @@ pg_currency:
 iban:
 	./build iban 15 16 17 18
 
+.PHONY: postcode
+postcode:
+	./build postcode 15 16 17 18 19
+
 pgcollection:
 	./build pgcollection 15 16 17 18 19
 

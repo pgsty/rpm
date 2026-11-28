@@ -517,6 +517,9 @@ provsql:
 	./build provsql 15 16 17 18 19
 
 # pgq
+.PHONY: pgq_node
+pgq_node:
+	./build pgq_node 15 16 17 18 19
 
 pg_cardano:
 	./build pg_cardano 15 16 17 18 19

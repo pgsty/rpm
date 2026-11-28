@@ -486,6 +486,10 @@ pg_mentat:		# rust pgrx 0.20.1
 index_advisor:
 	./build index_advisor 15 16 17 18 19
 
+.PHONY: pg_plan_guard
+pg_plan_guard:
+	./build pg_plan_guard 19
+
 pg_plan_filter:
 	./build pg_plan_filter 15 16 17 18 19
 

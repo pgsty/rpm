@@ -1545,6 +1545,10 @@ macavity:
 pg_living_assertions:
 	./build pg_living_assertions 15 16 17 18 19
 
+.PHONY: pg_promise_guard
+pg_promise_guard:
+	./build pg_promise_guard 15 16 17 18 19
+
 pg_grammar_guard:
 	./build pg_grammar_guard 15 16 17 18 19
 

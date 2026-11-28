@@ -621,6 +621,10 @@ pg_xenophile:
 pg_currency:
 	./build pg_currency 15 16 17 18 19
 
+.PHONY: iban
+iban:
+	./build iban 15 16 17 18
+
 pgcollection:
 	./build pgcollection 15 16 17 18 19
 

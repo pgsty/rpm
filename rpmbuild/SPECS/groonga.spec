@@ -20,7 +20,7 @@
 %endif
 
 Name:		groonga
-Version:	16.1.5
+Version:	16.1.8
 Release:	1PGSTY%{?dist}
 Summary:	An Embeddable Fulltext Search Engine
 
@@ -240,7 +240,6 @@ Munin plugins for Groonga
 %prep
 #% define optflags -O0
 %setup -q
-
 
 %build
 %if 0%{?rhel} == 8
@@ -538,6 +537,9 @@ exit 0
 %endif
 
 %changelog
+* Tue Dec 01 2026 Ruohang Feng <rh@vonng.com> - 16.1.8-1PGSTY
+- Update to upstream 16.1.8.
+
 * Fri Oct 30 2026 Ruohang Feng <rh@vonng.com> - 16.1.5-1PGSTY
 - Update to upstream 16.1.5.
 - Use GCC Toolset 15 on EL8 for the Arrow 25 C++20 headers.

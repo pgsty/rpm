@@ -17,8 +17,7 @@ Source0:        %{sname}-%{version}.tar.gz
 #               https://github.com/pgsty/pgs3/releases/tag/v0.1.2
 
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
-BuildRequires:  cargo clang rustfmt
-BuildRequires:  rust >= 1.85
+BuildRequires:  cargo clang rust rustfmt
 Requires:       postgresql%{pgmajorversion}-server
 
 %description
@@ -37,6 +36,13 @@ export CARGO_PROFILE_RELEASE_STRIP="${CARGO_PROFILE_RELEASE_STRIP:-none}"
 cd %{_builddir}/%{srcdir}
 export PATH=%{pginstdir}/bin:$HOME/.cargo/bin:$PATH
 
+# The builder selects rustc through rustup.
+MIN_RUST=1.99.1
+CURRENT_RUST=$(rustc --version | awk '{print $2}')
+if ! printf '%s\n' "$MIN_RUST" "$CURRENT_RUST" | sort -VC; then
+	echo "pgs3 requires rustc >= $MIN_RUST (found $CURRENT_RUST)" >&2
+	exit 1
+fi
 PGRX_VERSION=0.20.1
 CURRENT_PGRX=$(cargo pgrx --version 2>/dev/null | awk '{print $2}')
 if [ "$CURRENT_PGRX" != "$PGRX_VERSION" ]; then

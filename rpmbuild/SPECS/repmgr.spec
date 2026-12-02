@@ -6,14 +6,13 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        5.5.1
+Version:        5.5.2
 Release:        1PGSTY%{?dist}
 Summary:        Replication management tools for PostgreSQL
 License:        GPL-3.0-or-later
 URL:            https://github.com/EnterpriseDB/repmgr
-Source0:        repmgr-5.5.1.tar.gz
-Patch0:        repmgr-5.5.1-pg19-c11.patch
-# https://github.com/EnterpriseDB/repmgr/releases/tag/v5.5.1
+Source0:        repmgr-5.5.2.tar.gz
+# https://github.com/EnterpriseDB/repmgr/releases/tag/v5.5.2
 
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:  gcc make libcurl-devel json-c-devel flex
@@ -37,8 +36,7 @@ BuildRequires: postgresql%{pgmajorversion}-static
 repmgr provides tools for managing PostgreSQL replication and failover.
 
 %prep
-%setup -q -n repmgr-5.5.1
-%patch -P 0 -p1
+%setup -q -n repmgr-5.5.2
 
 %build
 PG_CONFIG=%{pginstdir}/bin/pg_config PATH=%{pginstdir}/bin:$PATH ./configure
@@ -62,6 +60,9 @@ rm -rf %{buildroot}%{pginstdir}/doc/extension
 %endif
 
 %changelog
+* Tue Dec 01 2026 Ruohang Feng <rh@vonng.com> - 5.5.2-1PGSTY
+- Update to upstream 5.5.2.
+
 * Sat Nov 21 2026 Ruohang Feng <rh@vonng.com> - 5.5.1-1PGSTY
 - Add PostgreSQL 19 compilation compatibility.
 

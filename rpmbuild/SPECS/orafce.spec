@@ -14,14 +14,14 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        4.17.2
+Version:        4.17.3
 Release:        1PGSTY%{?dist}
 Summary:        Oracle-compatible functions and packages for PostgreSQL
 License:        0BSD
 URL:            https://github.com/orafce/orafce
 Source0:        %{sname}-%{version}.tar.gz
-# Official archive: https://codeload.github.com/orafce/orafce/tar.gz/refs/tags/VERSION_4_17_2
-# SHA256: 0578c82efbe4e088fd0fe5680122e8743d710b0b97a57e05000fa5c437ba5500
+# Official archive: https://codeload.github.com/orafce/orafce/tar.gz/refs/tags/VERSION_4_17_3
+# SHA256: d1df724c6bf2cc1da158c0d6795ea479e6232aee88f74b9c202133a047c336d1
 
 BuildRequires:  bison flex gcc make
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
@@ -35,7 +35,7 @@ Requires:       postgresql%{pgmajorversion}-server
 Orafce implements Oracle-compatible SQL functions, operators and packages in PostgreSQL.
 
 %prep
-%setup -q -n orafce-VERSION_4_17_2
+%setup -q -n orafce-VERSION_4_17_3
 
 %build
 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags}
@@ -58,5 +58,8 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} install DESTDIR=%{buildro
 %exclude /usr/lib/.build-id
 
 %changelog
+* Mon Nov 30 2026 Ruohang Feng <rh@vonng.com> - 4.17.3-1PGSTY
+- Update to upstream 4.17.3.
+
 * Wed Nov 25 2026 Ruohang Feng <rh@vonng.com> - 4.17.2-1PGSTY
 - Package upstream 4.17.2 for PostgreSQL 15 through 19.

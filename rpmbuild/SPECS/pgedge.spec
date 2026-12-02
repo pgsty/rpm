@@ -30,7 +30,11 @@
 
 Name:           %{sname}-%{pgmajorversion}
 Version:        %{pgversion}
+%if 0%{?pgmajorversion} == 17
+Release:        3PGSTY%{?dist}
+%else
 Release:        2PGSTY%{?dist}
+%endif
 Summary:        pgEdge PostgreSQL kernel with bundled replication extensions
 License:        PostgreSQL
 URL:            https://github.com/pgEdge
@@ -40,6 +44,10 @@ Source2:        lolor-%{lolorversion}.tar.gz
 Source3:        snowflake-%{snowflakeversion}.tar.gz
 %if 0%{?pgmajorversion} == 15
 Patch0:         pgedge-spock-5.0.15-pg15.patch
+%endif
+
+%if 0%{?rhel} >= 10
+Patch1:         private-prefix-rpaths.patch
 %endif
 
 BuildRequires:  glibc-devel, bison >= 2.3, flex >= 2.5.35, gettext >= 0.10.35
@@ -56,6 +64,17 @@ BuildRequires:  perl-interpreter < 4:5.30
 %endif
 Requires:       systemd, lz4-libs, libzstd >= 1.4.0, /sbin/ldconfig, libicu, openssl-libs >= 1.1.1k, libxml2, tzdata
 Requires(pre):  shadow-utils
+%if 0%{?pgmajorversion} == 17
+# The former kernel and three split RPMs installed under this same prefix.
+Provides:       pgedge_17 = %{version}-%{release}
+Obsoletes:      pgedge_17 < %{version}-%{release}
+Provides:       lolor_17 = %{lolorversion}
+Provides:       snowflake_17 = %{snowflakeversion}
+Provides:       spock_17 = %{spockversion}
+Obsoletes:      lolor_17 < %{lolorversion}
+Obsoletes:      snowflake_17 < %{snowflakeversion}
+Obsoletes:      spock_17 < %{spockversion}
+%endif
 
 %description
 pgEdge patched PostgreSQL %{pgmajorversion} kernel package with bundled Spock,
@@ -64,6 +83,9 @@ libraries, headers, and extension payload under %{pgbaseinstdir}.
 
 %prep
 %setup -q -n postgresql-%{pgversion}
+%if 0%{?rhel} >= 10
+patch -p1 --fuzz=0 < %{PATCH1}
+%endif
 
 rm -rf .spock .lolor .snowflake .spock-src .lolor-src .snowflake-src
 mkdir -p .spock-src .lolor-src .snowflake-src
@@ -230,6 +252,10 @@ for binary in \
   [ -f "$binary" ] && patchelf --set-rpath "%{pgbaseinstdir}/lib" "$binary"
 done
 
+%if 0%{?rhel} >= 10
+bash pgsty-private-rpaths.sh %{buildroot} %{pgbaseinstdir}
+%endif
+
 %files
 %doc README*
 %license COPYRIGHT
@@ -250,6 +276,9 @@ getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/
 /sbin/ldconfig
 
 %changelog
+* Sat Nov 28 2026 Ruohang Feng <rh@vonng.com> - 17.12-3PGSTY
+- Replace the legacy PG17 split packages with the bundled extensions.
+
 * Wed Nov 25 2026 Ruohang Feng <rh@vonng.com> - 18.7-2PGSTY
 - Rebuild PostgreSQL 15 through 18 with Spock 5.0.15.
 

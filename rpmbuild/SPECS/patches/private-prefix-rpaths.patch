@@ -1,0 +1,36 @@
+--- /dev/null
++++ b/pgsty-private-rpaths.sh
+@@ -0,0 +1,33 @@
++#!/usr/bin/bash
++# Preserve the private prefix and parallel-installed library search order.
++set -euo pipefail
++root=$1
++prefix=$2
++while IFS= read -r -d '' elf; do
++    if ! old=$(patchelf --print-rpath "$elf" 2>/dev/null) || [[ -z $old ]]; then
++        continue
++    fi
++    IFS=: read -ra dirs <<< "$old"
++    paths=()
++    for dir in "${dirs[@]}"; do
++        case "$dir" in
++            /usr/lib|/usr/lib64|/lib|/lib64) continue ;;
++            /*)
++                rel=$(realpath -ms --relative-to="$(dirname "$elf")" "$root$dir")
++                dir='$ORIGIN'
++                if [[ $rel != . ]]; then dir="$dir/$rel"; fi
++                ;;
++        esac
++        paths+=("$dir")
++    done
++    new=$(IFS=:; echo "${paths[*]}")
++    if [[ $new == "$old" ]]; then
++        continue
++    elif [[ -z $new ]]; then
++        patchelf --remove-rpath "$elf"
++    elif [[ $(readelf -dW "$elf") == *'(RPATH)'* ]]; then
++        patchelf --force-rpath --set-rpath "$new" "$elf"
++    else
++        patchelf --set-rpath "$new" "$elf"
++    fi
++done < <(find "$root$prefix" -type f \( -perm /111 -o -name '*.so*' \) -print0)

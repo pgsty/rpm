@@ -1,6 +1,8 @@
 %global pname pgbson
 %global sname postgresbson
 %global pginstdir /usr/pgsql-%{pgmajorversion}
+# libbson 2 renamed its pkg-config module; EL9 can also supply 1.x.
+%global bson_pc %(if pkg-config --exists bson2; then echo bson2; else echo libbson-1.0; fi)
 
 %if 0%{?pgmajorversion} < 15 || 0%{?pgmajorversion} > 19
 %{error:postgresbson only supports PostgreSQL 15 through 19 in PGSTY builds}
@@ -24,7 +26,7 @@
 
 Name:		%{sname}_%{pgmajorversion}
 Version:	2.2.0
-Release:	1PGSTY%{?dist}
+Release:	2PGSTY%{?dist}
 Summary:	BSON data type and accessor functions for PostgreSQL
 License:	MIT
 URL:		https://github.com/buzzm/postgresbson
@@ -51,17 +53,17 @@ type together with accessor, comparison, and conversion functions.
 patch -p1 --forward -f < %{PATCH0}
 
 %build
-PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} \
-  PG_CPPFLAGS="$(pkg-config --cflags libbson-1.0)" \
-  BSON_INCLUDES="$(pkg-config --cflags libbson-1.0)" \
-  BSON_SHLIB="$(pkg-config --libs libbson-1.0)"
+PATH=%{pginstdir}/bin:$PATH %{__make} enable_rpath=no %{with_llvm_arg} %{?_smp_mflags} \
+  PG_CPPFLAGS="$(pkg-config --cflags %{bson_pc})" \
+  BSON_INCLUDES="$(pkg-config --cflags %{bson_pc})" \
+  BSON_SHLIB="$(pkg-config --libs %{bson_pc})"
 
 %install
 %{__rm} -rf %{buildroot}
-PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} install DESTDIR=%{buildroot} \
-  PG_CPPFLAGS="$(pkg-config --cflags libbson-1.0)" \
-  BSON_INCLUDES="$(pkg-config --cflags libbson-1.0)" \
-  BSON_SHLIB="$(pkg-config --libs libbson-1.0)"
+PATH=%{pginstdir}/bin:$PATH %{__make} enable_rpath=no %{with_llvm_arg} %{?_smp_mflags} install DESTDIR=%{buildroot} \
+  PG_CPPFLAGS="$(pkg-config --cflags %{bson_pc})" \
+  BSON_INCLUDES="$(pkg-config --cflags %{bson_pc})" \
+  BSON_SHLIB="$(pkg-config --libs %{bson_pc})"
 
 %files
 %doc README.md LICENSE
@@ -75,6 +77,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} install D
 %endif
 
 %changelog
+* Sat Nov 28 2026 Ruohang Feng <rh@vonng.com> - 2.2.0-2PGSTY
+- Link against the system libbson 1 or 2 pkg-config module.
+
 * Wed Oct 21 2026 Ruohang Feng <rh@vonng.com> - 2.2.0-1PGSTY
 - Update to upstream 2.2.0.
 - Include the compatibility patch in the source RPM.

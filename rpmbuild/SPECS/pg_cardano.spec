@@ -7,13 +7,12 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	1.2.0
-Release:	4PGSTY%{?dist}
+Version:	1.2.1
+Release:	1PGSTY%{?dist}
 Summary:	Cardano-related tools, including cryptographic functions, address encoding/decoding, and blockchain data processing.
 License:	MIT
 URL:		https://github.com/cardano-community/pg_cardano
 Source0:	pg_cardano-%{version}.tar.gz
-Patch0:         pg-cardano-1.2.0-pgrx-0.20.1.patch
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:	cargo clang rust rustfmt
@@ -26,8 +25,6 @@ The extension is designed to handle unforeseen errors gracefully, without causin
 
 %prep
 %setup -q -n %{sname}-%{version}
-
-%patch -P0 -p1
 
 %build
 export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.0}"
@@ -69,6 +66,9 @@ cp -a %{_builddir}/%{sname}-%{version}/target/release/%{pname}-pg%{pgmajorversio
 %exclude /usr/lib/.build-id
 
 %changelog
+* Mon Nov 30 2026 Ruohang Feng <rh@vonng.com> - 1.2.1-1PGSTY
+- Update to upstream 1.2.1 with native pgrx 0.20.1 support.
+
 * Mon Nov 23 2026 Ruohang Feng <rh@vonng.com> - 1.2.0-4PGSTY
 - Build with pgrx and cargo-pgrx 0.20.1 on Rust 1.100.0.
 

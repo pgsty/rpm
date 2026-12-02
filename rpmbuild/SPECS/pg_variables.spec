@@ -1,5 +1,5 @@
-%if 0%{?pgmajorversion} > 18
-%{error:PostgreSQL 19 is not enabled for this recipe; see the PG19 audit record}
+%if 0%{?pgmajorversion} > 19
+%{error:unsupported PostgreSQL major version}
 %endif
 
 %global pname pg_variables
@@ -32,11 +32,15 @@ URL:		https://github.com/postgrespro/pg_variables
 Source0:	%{sname}-%{version}.tar.gz
 Patch0:		pg_variables-1.2.5.patch
 Patch1:		pg_variables-1.2.5-composite-datum.patch
+%if 0%{?pgmajorversion} == 19
+Patch2:		pg_variables-1.2.5-pg19.patch
+%endif
 #		https://github.com/postgrespro/pg_variables/archive/refs/tags/v1.2.5.tar.gz
 
 # New composite datum symbols require the November 2026 security minors.
 %if 0%{?pgmajorversion} == 19
 %global pg_min_version 19.0
+%global pg19_make_args enable_rpath=no
 %endif
 %if 0%{?pgmajorversion} == 18
 %global pg_min_version 18.7
@@ -71,14 +75,16 @@ optionally participate in transaction semantics.
 %setup -q -n %{sname}-%{version}
 patch -p1 --fuzz=0 < %{PATCH0}
 patch -p1 --fuzz=0 < %{PATCH1}
-
+%if 0%{?pgmajorversion} == 19
+patch -p1 --fuzz=0 < %{PATCH2}
+%endif
 
 %build
-PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} LLVM_BINPATH=%{llvm_binpath} USE_PGXS=1 %{?_smp_mflags}
+PATH=%{pginstdir}/bin:$PATH %{__make} %{?pg19_make_args} %{with_llvm_arg} LLVM_BINPATH=%{llvm_binpath} USE_PGXS=1 %{?_smp_mflags}
 
 %install
 %{__rm} -rf %{buildroot}
-PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} LLVM_BINPATH=%{llvm_binpath} USE_PGXS=1 %{?_smp_mflags} install DESTDIR=%{buildroot}
+PATH=%{pginstdir}/bin:$PATH %{__make} %{?pg19_make_args} %{with_llvm_arg} LLVM_BINPATH=%{llvm_binpath} USE_PGXS=1 %{?_smp_mflags} install DESTDIR=%{buildroot}
 
 %files
 %license LICENSE
@@ -93,6 +99,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} LLVM_BINPATH=%{llvm_binpa
 %endif
 
 %changelog
+* Sat Nov 28 2026 Ruohang Feng <rh@vonng.com> - 1.2.5-2PGSTY
+- Backport upstream PostgreSQL 19 and record coercion fixes for the PG19 build.
+
 * Sat Nov 21 2026 Vonng <rh@vonng.com> - 1.2.5-2PGSTY
 - Keep PostgreSQL 19 disabled after regression review; omit the unaccepted patch.
 - Use PostgreSQL version conditionals supported by EL8 RPM.

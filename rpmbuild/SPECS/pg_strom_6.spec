@@ -31,7 +31,7 @@
 
 Name:           %{sname}_%{pgmajorversion}
 Version:        6.1
-Release:        1PGSTY%{?dist}
+Release:        2PGSTY%{?dist}
 Summary:        GPU-accelerated SQL execution for PostgreSQL
 License:        PostgreSQL
 URL:            https://github.com/heterodb/pg-strom
@@ -43,7 +43,7 @@ BuildRequires:  gcc gcc-c++ make binutils chrpath pkgconfig
 BuildRequires:  postgresql%{pgmajorversion}-devel >= %{pg_floor}
 BuildRequires:  arrow-devel = 23.0.0
 BuildRequires:  parquet-devel = 23.0.0
-BuildRequires:  cuda >= 13.1
+BuildRequires:  cuda-minimal-build-13-1 libcufile-devel-13-1
 BuildRequires:  nvidia-driver-cuda-libs
 %if %llvm
 BuildRequires:  llvm-devel >= 19.0
@@ -51,9 +51,8 @@ BuildRequires:  clang-devel >= 19.0
 %endif
 Requires:       postgresql%{pgmajorversion}-server%{?_isa} >= %{pg_build_ver}
 Requires:       postgresql%{pgmajorversion}-libs%{?_isa} >= %{pg_build_ver}
-Requires:       apache-arrow-release >= 23.0.0
 Requires:       arrow2300-libs parquet2300-libs
-Requires:       cuda >= 13.1
+Requires:       (cuda-minimal-build-13-1 or cuda-toolkit >= 13.1)
 Requires:       nvidia-driver-cuda-libs
 # The GPU service invokes nvcc and its host C++ compiler on first startup.
 Requires:       gcc-c++
@@ -117,5 +116,9 @@ done
 %endif
 
 %changelog
+* Sat Nov 28 2026 Ruohang Feng <rh@vonng.com> - 6.1-2PGSTY
+- Require the CUDA 13.1 compiler and headers used by device JIT.
+- Resolve the Arrow and Parquet ABI through the installed libraries.
+
 * Wed Nov 25 2026 Vonng <rh@vonng.com> - 6.1-1PGSTY
 - Build PG15–18 gap RPMs with current PostgreSQL headers and Arrow 23.0.0

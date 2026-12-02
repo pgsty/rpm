@@ -1,7 +1,14 @@
 %global sname babelfish
 %{!?pgmajorversion:%global pgmajorversion 17}
+%if 0%{?pgmajorversion} == 18
+%{!?pgversion:%global pgversion 18.6}
+%{!?bbfversion:%global bbfversion 6.2.0}
+%global bbf_release 2
+%else
 %{!?pgversion:%global pgversion 17.11}
 %{!?bbfversion:%global bbfversion 5.7.0}
+%global bbf_release 1
+%endif
 %global sourceversion %{pgversion}-%{bbfversion}
 %global pginstdir /usr/babelfish-%{pgmajorversion}
 # Private PostgreSQL ABI under a fork prefix, not a system libpq provider.
@@ -13,11 +20,14 @@
 
 Name:           %{sname}-%{pgmajorversion}
 Version:        %{bbfversion}
-Release:        1PGSTY%{?dist}
+Release:        %{bbf_release}PGSTY%{?dist}
 Summary:        Babelfish PostgreSQL kernel and core extensions for PG %{pgmajorversion}
 License:        Apache-2.0 AND PostgreSQL
 URL:            https://github.com/babelfish-for-postgresql
 Source0:        %{sname}-%{pgmajorversion}-%{sourceversion}.tar.gz
+%if 0%{?pgmajorversion} == 18
+Patch0:         babelfish-6.2.0-pg18-tds-tls.patch
+%endif
 
 BuildRequires:  glibc-devel, bison >= 2.3, flex >= 2.5.35, gettext >= 0.10.35
 BuildRequires:  gcc-c++, readline-devel, zlib-devel >= 1.0.4, clang, llvm
@@ -56,6 +66,11 @@ cp -a postgresql_modified_for_babelfish/. buildsrc/
 for ext in babelfishpg_money babelfishpg_common babelfishpg_tsql babelfishpg_tds; do
   cp -a babelfish_extensions/contrib/$ext buildsrc/contrib/
 done
+%if 0%{?pgmajorversion} == 18
+cd buildsrc
+%patch -P 0 -p1
+cd ..
+%endif
 # Keep ANTLR off PGXS's bitcode list and out of CMake's inherited LDFLAGS.
 sed -i 's|^OBJS += antlr/libantlr_tsql.a$|SHLIB_LINK += antlr/libantlr_tsql.a\nSHLIB_PREREQS += antlr/libantlr_tsql.a|' \
   buildsrc/contrib/babelfishpg_tsql/Makefile
@@ -260,6 +275,11 @@ getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/
 /sbin/ldconfig
 
 %changelog
+%if 0%{?pgmajorversion} == 18
+* Sat Nov 28 2026 Ruohang Feng <rh@vonng.com> - 6.2.0-2PGSTY
+- Backport upstream #5091 so TDS accepts the default PG18 TLS groups and cipher suites
+
+%endif
 * Tue Oct 06 2026 Ruohang Feng <rh@vonng.com> - 5.7.0-1PGSTY
 - Refresh Babelfish 5.7.0 and 6.2.0 on PostgreSQL 17.11 and 18.6
 - Build the kernel and bundled extensions with LLVM support

@@ -1452,10 +1452,8 @@ antlr4:
 	rpmbuild -ba SPECS/antlr4-runtime413.spec
 
 babelfish: babelfish-17
-babelfish-18:
-	QA_RPATHS=3 rpmbuild -ba SPECS/babelfish.spec --define "pgmajorversion 18" --define "pgversion 18.6" --define "bbfversion 6.2.0"
-babelfish-17:
-	QA_RPATHS=3 rpmbuild -ba SPECS/babelfish.spec --define "pgmajorversion 17" --define "pgversion 17.11" --define "bbfversion 5.7.0"
+babelfish-17 babelfish-18:
+	QA_RPATHS=3 ./build babelfish $(@:babelfish-%=%)
 
 orioledb: orioledb-18
 orioledb-18:

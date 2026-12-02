@@ -15,9 +15,9 @@
 
 Name:           %{sname}_%{pgmajorversion}
 Version:        2.9.2
-Release:        1PGSTY%{?dist}
+Release:        2PGSTY%{?dist}
 Summary:        Physical and logical data checksums for PostgreSQL
-License:        MIT
+License:        PostgreSQL AND BSD-2-Clause
 URL:            https://github.com/VictorNagibator/pg_integrity_checksums
 Source0:        %{sname}-%{version}.tar.gz
 # Official archive: https://github.com/VictorNagibator/pg_integrity_checksums/archive/refs/tags/v2.9.2.tar.gz
@@ -39,6 +39,9 @@ Follow upstream MIGRATION.md when moving from the old extension name.
 
 %prep
 %setup -q -n %{sname}-%{version}
+cp -p third_party/xxhash/LICENSE LICENSE.xxhash
+# xxhash.h carries a later copyright notice than the standalone license.
+sed -n '1,/^ \*\//p' third_party/xxhash/xxhash.h >> LICENSE.xxhash
 
 %build
 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags}
@@ -48,7 +51,7 @@ rm -rf %{buildroot}
 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} install DESTDIR=%{buildroot}
 
 %files
-%license LICENSE
+%license LICENSE LICENSE.xxhash
 %doc README.md Changes MIGRATION.md
 %{pginstdir}/lib/%{pname}.so
 %{pginstdir}/share/extension/%{pname}.control
@@ -60,6 +63,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} install DESTDIR=%{buildro
 %exclude /usr/lib/.build-id
 
 %changelog
+* Thu Nov 26 2026 Ruohang Feng <rh@vonng.com> - 2.9.2-2PGSTY
+- Correct the project license and ship the bundled xxHash license.
+
 * Wed Nov 25 2026 Ruohang Feng <rh@vonng.com> - 2.9.2-1PGSTY
 - Update to upstream 2.9.2.
 

@@ -1,0 +1,66 @@
+--- a/ivorysql-contrib-build.sh
++++ b/ivorysql-contrib-build.sh
+@@ -52,9 +52,10 @@
+ 
+ build_pgxs() {
+   local directory="$1"
+-  make -C "${directory}" -j"${JOBS}" PG_CONFIG="${PG_CONFIG}" USE_PGXS=1
++  shift
++  make -C "${directory}" -j"${JOBS}" PG_CONFIG="${PG_CONFIG}" USE_PGXS=1 "$@"
+   make -C "${directory}" PG_CONFIG="${PG_CONFIG}" USE_PGXS=1 \
+-    DESTDIR="${STAGE_DIR}" install
++    DESTDIR="${STAGE_DIR}" "$@" install
+ }
+ 
+ build_age() {
+@@ -165,28 +166,18 @@
+ 
+ build_postgis() {
+   local directory="${WORK_DIR}/postgis-3.5.4"
+-  local geos_prefix=/usr/geos314
+-  local proj_prefix
+-  local gdal_prefix
++  local geos_prefix proj_prefix gdal_prefix
+   local geotiff_prefix=/usr/libgeotiff17
+ 
+-  # PGDG uses its versioned GDAL/PROJ parallel-install stacks. EL8 currently
+-  # carries GDAL 3.8 + PROJ 9.6, while EL9/10 carry GDAL 3.11 + PROJ 9.7.
+-  # Select by installed tool, so the source recipe remains identical across
+-  # architectures and does not silently bind to an unversioned system stack.
+-  if [[ -x /usr/gdal311/bin/gdal-config ]]; then
+-    gdal_prefix=/usr/gdal311
+-  elif [[ -x /usr/gdal38/bin/gdal-config ]]; then
++  if [[ "$(rpm --eval '%{rhel}')" == 8 ]]; then
++    geos_prefix=/usr/geos314
++    proj_prefix=/usr/proj96
+     gdal_prefix=/usr/gdal38
+   else
+-    fail "no supported PGDG gdal-config found"
+-  fi
+-  if [[ -x /usr/proj97/bin/proj ]]; then
+-    proj_prefix=/usr/proj97
+-  elif [[ -x /usr/proj96/bin/proj ]]; then
+-    proj_prefix=/usr/proj96
+-  else
+-    fail "no supported PGDG PROJ installation found"
++    geos_prefix=/usr/geos315
++    proj_prefix=/usr/proj99
++    gdal_prefix=/usr/gdal313
++    patch -d "${directory}" -p1 --fuzz=0 < "${PWD}/ivorysql-postgis-3.5.4-gdal313.patch"
+   fi
+ 
+   require_file "${SFCGAL_CONFIG}"
+@@ -236,7 +227,12 @@
+ }
+ 
+ build_zhparser() {
+-  build_pgxs "${WORK_DIR}/zhparser-2.3"
++  local directory="${WORK_DIR}/zhparser-2.3"
++  if [[ -f /usr/include/scws/scws.h ]]; then
++    build_pgxs "${directory}" PG_CPPFLAGS=-I/usr/include/scws SHLIB_LINK=-lscws
++  else
++    build_pgxs "${directory}"
++  fi
+ }
+ 
+ build_pg_bulkload() {

@@ -1,0 +1,12 @@
+--- a/ivorysql-contrib-build.sh
++++ b/ivorysql-contrib-build.sh
+@@ -127,7 +127,8 @@
+ build_pgroonga() {
+   local source="${WORK_DIR}/pgroonga-4.0.9"
+   # PGroonga 4.0.9 uses Meson and emits shared modules, without PGXS bitcode.
+-  meson setup "${source}/build-ivory" "${source}" \
++  CC=/opt/rh/gcc-toolset-15/root/usr/bin/gcc CFLAGS="${CFLAGS:-} -std=gnu17" \
++    meson setup "${source}/build-ivory" "${source}" \
+     -Dinstall_to_postgresql=true -Dmessage_pack=enabled -Dtest=false \
+     -Dxxhash=enabled -Dpg_config="${PG_CONFIG}"
+   meson compile -C "${source}/build-ivory" -j"${JOBS}"

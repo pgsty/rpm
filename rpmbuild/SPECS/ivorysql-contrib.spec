@@ -11,7 +11,11 @@
 
 Name:           %{sname}
 Version:        %{ivoryversion}
-Release:        1PGSTY%{?dist}
+%if 0%{?rhel} == 8
+Release:        2PGSTY%{?dist}
+%else
+Release:        3PGSTY%{?dist}
+%endif
 Summary:        External extensions for IvorySQL 5 / PostgreSQL 18
 License:        Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-or-later AND ISC AND MIT AND PostgreSQL
 URL:            https://github.com/IvorySQL/IvorySQL
@@ -19,6 +23,16 @@ Source0:        %{sname}-%{version}-sources.tar.gz
 Source1:        ivorysql-contrib-build-%{version}.sh
 Source2:        ivorysql-18-contrib-%{version}-extensions.md
 Source3:        sfcgal-config-pkgconf
+Patch0:         ivorysql-contrib-5.6-pgdg-geo.patch
+Patch1:         ivorysql-postgis-3.5.4-gdal313.patch
+%if 0%{?rhel} >= 10
+Patch2:         private-prefix-rpaths.patch
+BuildRequires:  patchelf
+%endif
+%if 0%{?rhel} == 8
+Patch3:         ivorysql-contrib-5.6-el8-pgroonga-gcc.patch
+BuildRequires:  gcc-toolset-15-gcc gcc-toolset-15-annobin-plugin-gcc
+%endif
 
 ExclusiveArch:  aarch64 x86_64
 
@@ -43,21 +57,16 @@ BuildRequires:  perl(FindBin)
 %endif
 BuildRequires:  clang-devel >= 19.0
 BuildRequires:  llvm-devel >= 19.0
-BuildRequires:  SFCGAL-devel geos314-devel
+BuildRequires:  SFCGAL-devel
 %if 0%{?rhel} == 8
-BuildRequires:  gdal38-devel proj96-devel
+BuildRequires:  geos314-devel gdal38-devel proj96-devel
 %else
-BuildRequires:  gdal311-devel proj97-devel
+BuildRequires:  geos315-devel gdal313-devel proj99-devel
 %endif
 BuildRequires:  gmp-devel json-c-devel libgeotiff17-devel libxml2-devel libxslt-devel
 BuildRequires:  pcre2-devel protobuf-c-devel xerces-c-devel
-%if 0%{?rhel} == 9
-# The EL9 bundle uses the repaired Groonga ABI built in this batch.
-BuildRequires:  groonga-devel >= 16.1.4-1PGSTY.el9
-Requires:       groonga-libs >= 16.1.4-1PGSTY.el9
-%else
-BuildRequires:  groonga-devel >= 15.1.7
-%endif
+BuildRequires:  groonga-devel >= 16.1.8
+Requires:       groonga-libs >= 16.1.8
 BuildRequires:  hiredis-devel libcurl-devel msgpack-devel scws xxhash-devel
 
 Requires:       ivorysql-18%{?_isa} >= 5.0
@@ -74,12 +83,22 @@ plugin. Non-PostgreSQL runtime libraries remain normal RPM dependencies.
 %prep
 %setup -q -n %{sname}-%{version}-sources
 %{__cp} -p %{SOURCE1} ivorysql-contrib-build.sh
+patch -p1 --fuzz=0 < %{PATCH0}
+%if 0%{?rhel} == 8
+patch -p1 --fuzz=0 < %{PATCH3}
+%endif
+%if 0%{?rhel} >= 10
+patch -p1 --fuzz=0 < %{PATCH2}
+%endif
+%{__cp} -p %{PATCH1} ivorysql-postgis-3.5.4-gdal313.patch
 %{__cp} -p %{SOURCE2} EXTENSIONS.md
 %{__cp} -p %{SOURCE3} sfcgal-config-pkgconf
 %{__chmod} +x ivorysql-contrib-build.sh sfcgal-config-pkgconf
 
 %build
 %set_build_flags
+# The installed IvorySQL PGXS can refer to the LLVM version of its build host.
+export MAKEFLAGS="${MAKEFLAGS:+$MAKEFLAGS }LLVM_BINPATH=$(llvm-config --bindir) CLANG=%{_bindir}/clang"
 RPM_BUILD_NCPUS=%{_smp_build_ncpus} ./ivorysql-contrib-build.sh
 
 %install
@@ -88,6 +107,9 @@ RPM_BUILD_NCPUS=%{_smp_build_ncpus} ./ivorysql-contrib-build.sh
 find work -type f -perm /022 -exec chmod go-w {} +
 %{__mkdir_p} %{buildroot}
 %{__cp} -a stage/usr %{buildroot}/
+%if 0%{?rhel} >= 10
+bash pgsty-private-rpaths.sh %{buildroot} %{pgbaseinstdir}
+%endif
 # pg_partman's maintenance tools are Python 3 programs. EL rejects the
 # ambiguous legacy /usr/bin/env python shebang.
 find %{buildroot}%{pgbaseinstdir}/bin -maxdepth 1 -type f -name '*.py' \
@@ -105,6 +127,12 @@ grep -Eq "^default_version[[:space:]]*=[[:space:]]*'?2[.]8'?" \
 %{pgbaseinstdir}
 
 %changelog
+* Tue Dec 01 2026 Ruohang Feng <rh@vonng.com> - 5.6-3PGSTY
+- Rebuild against Groonga 16.1.8 and use GCC Toolset 15 for its headers on EL8.
+
+* Sat Nov 28 2026 Ruohang Feng <rh@vonng.com> - 5.6-2PGSTY
+- Build PostGIS against the current PGDG GDAL, PROJ and GEOS stack.
+
 * Fri Oct 23 2026 Ruohang Feng <rh@vonng.com> - 5.6-1PGSTY
 - Remove group and other write permissions from bundled debug sources
 

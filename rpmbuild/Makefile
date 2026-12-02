@@ -1555,7 +1555,7 @@ pg_grammar_guard:
 	./build pg_grammar_guard 15 16 17 18 19
 
 jev:
-	./build jev 15 16 17 19
+	./build jev 15 16 17 18 19
 
 kafgres:
 	./build kafgres 15 16 17 18 19

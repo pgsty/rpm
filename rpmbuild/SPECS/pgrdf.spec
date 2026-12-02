@@ -8,14 +8,16 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	0.6.41
+Version:	0.6.44
 Release:	1PGSTY%{?dist}
 Summary:	RDF, SPARQL, SHACL, and OWL reasoning for PostgreSQL
 License:	MIT
 URL:		https://github.com/styk-tv/pgRDF
 Source0:	%{sname}-%{version}.tar.gz
-Patch0:         pgrdf-0.6.41-pgrx-0.20.1.patch
-#           https://github.com/styk-tv/pgRDF/archive/refs/tags/v0.6.41.tar.gz
+%if 0%{?pgmajorversion} <= 17
+Patch0:         pgrdf-0.6.43-pg15-17-getstruct.patch
+%endif
+#           https://github.com/styk-tv/pgRDF/archive/refs/tags/v0.6.44.tar.gz
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:	cargo clang rust rustfmt git
@@ -29,8 +31,9 @@ pgrdf through shared_preload_libraries before starting PostgreSQL.
 
 %prep
 %setup -q -n %{srcdir}
-
+%if 0%{?pgmajorversion} <= 17
 %patch -P0 -p1
+%endif
 
 %build
 export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.0}"
@@ -79,6 +82,12 @@ install -m 644 %{_builddir}/%{srcdir}/LICENSE %{buildroot}%{_licensedir}/%{name}
 %exclude /usr/lib/.build-id/*
 
 %changelog
+* Tue Dec 01 2026 Ruohang Feng <rh@vonng.com> - 0.6.44-1PGSTY
+- Update to upstream 0.6.44.
+
+* Mon Nov 30 2026 Ruohang Feng <rh@vonng.com> - 0.6.43-1PGSTY
+- Update to upstream 0.6.43 with native pgrx 0.20.1 support.
+
 * Wed Nov 25 2026 Ruohang Feng <rh@vonng.com> - 0.6.41-1PGSTY
 - Update to upstream 0.6.41.
 

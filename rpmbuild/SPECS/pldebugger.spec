@@ -6,14 +6,13 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        1.10
+Version:        1.11
 Release:        1PGSTY%{?dist}
 Summary:        Server-side debugger for PL/pgSQL
 License:        Artistic-2.0
 URL:            https://github.com/EnterpriseDB/pldebugger
-Source0:        pldebugger-1.10.tar.gz
-Patch0:        pldebugger-1.10-pg19-compat.patch
-# https://github.com/EnterpriseDB/pldebugger/releases/tag/v1.10
+Source0:        pldebugger-1.11.tar.gz
+# https://github.com/EnterpriseDB/pldebugger/releases/tag/v1.11
 
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:  gcc make
@@ -31,9 +30,7 @@ BuildRequires:  llvm-devel >= 19.0 clang-devel >= 19.0
 The PL/pgSQL debugger API supports debugging functions with clients such as pgAdmin.
 
 %prep
-%setup -q -n pldebugger-1.10
-
-%patch -P 0 -p1
+%setup -q -n pldebugger-1.11
 
 %build
 PATH=%{pginstdir}/bin:$PATH %{__make} %{?_smp_mflags} USE_PGXS=1 %{with_llvm_arg}
@@ -55,6 +52,9 @@ rm -rf %{buildroot}%{pginstdir}/doc/extension
 %endif
 
 %changelog
+* Tue Dec 01 2026 Ruohang Feng <rh@vonng.com> - 1.11-1PGSTY
+- Update to upstream 1.11.
+
 * Sat Nov 21 2026 Vonng <rh@vonng.com> - 1.10-1PGSTY
 - Adapt PostgreSQL 19 APIs while preserving earlier PostgreSQL paths
 

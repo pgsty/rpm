@@ -14,7 +14,7 @@
 %global _docdir_fmt %{name}
 
 Name:           haproxy
-Version:        3.4.8
+Version:        3.4.9
 Release:        1PGSTY%{?dist}
 Summary:        HAProxy reverse proxy for high availability environments
 
@@ -203,6 +203,10 @@ fi
 %doc CHANGELOG doc/* examples/
 
 %changelog
+* Wed Dec 02 2026 Ruohang Feng <rh@vonng.com> - 3.4.9-1PGSTY
+- Update to HAProxy 3.4.9, fixing an HTTP/3 worker crash and HTTP/2 backend
+  connection leaks.
+
 * Sat Nov 21 2026 Vonng <rh@vonng.com> - 3.4.8-1PGSTY
 - Update to the latest 3.4 maintenance release
 

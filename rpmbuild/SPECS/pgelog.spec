@@ -4,7 +4,11 @@
 
 Name:		%{sname}_%{pgmajorversion}
 Version:	1.0.2
+%if 0%{?pgmajorversion} == 19
+Release:	2PGSTY%{?dist}
+%else
 Release:	1PGSTY%{?dist}
+%endif
 Summary:	Extended PostgreSQL logging via pseudo-autonomous transactions
 License:	PostgreSQL
 URL:		https://github.com/anfiau/pgelog
@@ -45,5 +49,8 @@ install -m 644 LICENSE %{buildroot}%{_licensedir}/%{name}/
 %{pginstdir}/share/extension/%{pname}*sql
 
 %changelog
+* Sat Nov 28 2026 Ruohang Feng <rh@vonng.com> - 1.0.2-2PGSTY
+- Rebuild the PG19 package with pg_variables available on EL9 and EL10.
+
 * Sun Apr 05 2026 Vonng <rh@vonng.com> - 1.0.2-1PIGSTY
 - Initial RPM release, used by PGSTY/PIGSTY <https://pgsty.com>

@@ -2,7 +2,7 @@
 %global sname pgroonga
 %global pginstdir /usr/pgsql-%{pgmajorversion}
 
-%global groonga_min_version 16.1.5
+%global groonga_min_version 16.1.8
 
 %if 0%{?pgmajorversion} < 15 || 0%{?pgmajorversion} > 19
 %{error:pgroonga supports PostgreSQL 15 through 19}
@@ -21,9 +21,9 @@
 Name:		%{sname}_%{pgmajorversion}
 Version:	4.1.0
 %if 0%{?rhel} == 9
-Release:	4PGSTY%{?dist}
+Release:	5PGSTY%{?dist}
 %else
-Release:	2PGSTY%{?dist}
+Release:	3PGSTY%{?dist}
 %endif
 Summary:	Fast full-text search plugin for PostgreSQL based on Groonga
 Group:		Applications/Text
@@ -103,6 +103,9 @@ EOF
 %{pginstdir}/lib/*.so
 
 %changelog
+* Tue Dec 01 2026 Ruohang Feng <rh@vonng.com> - 4.1.0-5PGSTY
+- Rebuild against Groonga 16.1.8.
+
 * Fri Oct 30 2026 Ruohang Feng <rh@vonng.com> - 4.1.0-4PGSTY
 - Rebuild against Groonga 16.1.5 on EL8, EL9 and EL10.
 - Use release 4 on EL9 and release 2 on EL8/EL10 after prior publication.

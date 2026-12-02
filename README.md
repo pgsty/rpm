@@ -31,7 +31,7 @@ necessity, scope, validation limits and the per-extension commits.
 
 ## How to use?
 
-You can build extension RPMs with [pig](https://pgext.cloud/pig).
+You can build extension RPMs with [pig](https://pig.pgsty.com/).
 
 ```bash
 curl https://repo.pigsty.cc/pig | bash -s 1.1.0

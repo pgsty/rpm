@@ -14,15 +14,14 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        0.3.0
+Version:        0.4.0
 Release:        1PGSTY%{?dist}
 Summary:        Nanosecond-precision timestamp types and clocks for PostgreSQL
 License:        PostgreSQL
 URL:            https://github.com/bunko666-cloud/pg_nanotime
 Source0:        %{pname}-%{version}.tar.gz
-Patch0:        pg_nanotime-0.3.0-pg19-tuple-header.patch
-# https://api.github.com/repos/bunko666-cloud/pg_nanotime/tarball/v0.3.0
-# Normalize the official tag archive root with GNU tar.
+# https://api.github.com/repos/bunko666-cloud/pg_nanotime/tarball/v0.4.0
+# The official tag archive uses the expected versioned root.
 
 BuildRequires:  gcc make
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
@@ -34,11 +33,10 @@ Requires:       postgresql%{pgmajorversion}-server
 
 %description
 pg_nanotime provides nanosecond-precision timestamp and interval types,
-clock functions, and monotonic clocks for PostgreSQL 17 and 18.
+clock functions, and monotonic clocks for PostgreSQL 17 through 19.
 
 %prep
 %setup -q -n %{pname}-%{version}
-%patch -P 0 -p1
 
 %build
 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags}
@@ -60,6 +58,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} install DESTDIR=%{buildro
 %endif
 
 %changelog
+* Tue Dec 01 2026 Ruohang Feng <rh@vonng.com> - 0.4.0-1PGSTY
+- Update to upstream 0.4.0.
+
 * Sat Nov 21 2026 Ruohang Feng <rh@vonng.com> - 0.3.0-1PGSTY
 - Add PostgreSQL 19 header and type compatibility.
 

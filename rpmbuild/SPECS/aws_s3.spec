@@ -4,15 +4,17 @@
 
 Name:		%{sname}_%{pgmajorversion}
 Version:	0.0.1
-Release:	1PGSTY%{?dist}
+Release:	2PGSTY%{?dist}
 Summary:	aws_s3 postgres extension to import/export data from/to s3
 License:	Apache-2.0
 URL:		https://github.com/chimpler/postgres-aws-s3
 Source0:	%{sname}-%{version}.tar.gz
 BuildArch:	noarch
 
-BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
+BuildRequires:	postgresql%{pgmajorversion}-devel
 Requires:	postgresql%{pgmajorversion}-server
+Requires:	postgresql%{pgmajorversion}-plpython3
+Requires:	python3-boto3
 
 %description
 Starting on Postgres version 11.1, AWS RDS added support for S3 import using the extension aws_s3.
@@ -22,6 +24,7 @@ similar to the one provided in RDS. It was implemented in Python using the boto3
 
 %prep
 %setup -q -n %{sname}-%{version}
+echo "requires = 'plpython3u'" >> %{sname}.control
 
 %build
 PATH=%{pginstdir}/bin:$PATH %{__make} %{?_smp_mflags}
@@ -31,11 +34,16 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{?_smp_mflags}
 PATH=%{pginstdir}/bin:$PATH %{__make} %{?_smp_mflags} install DESTDIR=%{buildroot}
 
 %files
+%license LICENSE
+%doc README.md
 %{pginstdir}/share/extension/%{pname}.control
 %{pginstdir}/share/extension/%{pname}*sql
-%exclude /usr/lib/.build-id/*
-%exclude %{pginstdir}/doc/extension/README.md
 
 %changelog
+* Thu Dec 03 2026 Ruohang Feng <rh@vonng.com> - 0.0.1-2PGSTY
+- Require PL/Python and boto3 and declare plpython3u in the extension control file.
+- Package the upstream license and README.
+- The 2024 entry labeled 1.0 packaged upstream version 0.0.1.
+
 * Sat Aug 10 2024 Vonng <rh@vonng.com> - 1.0
 - Initial RPM release, used by PGSTY/PIGSTY <https://pgsty.com>

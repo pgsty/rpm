@@ -82,16 +82,15 @@ pullx: yum9 yum10
 pulla: yum9a yum10a
 
 yumm:
-	rsync -avc meta:~/rpmbuild/RPMS/x86_64/  yum/meta/
-	rsync -avc meta:~/rpmbuild/RPMS/aarch64/ yum/meta/
+	bin/yum-pull meta yum/meta x86_64 aarch64
 yum9:
-	rsync -avc el9:~/rpmbuild/RPMS/x86_64/   yum/el9.x86_64/
+	bin/yum-pull el9 yum/el9.x86_64 x86_64
 yum10:
-	rsync -avc el10:~/rpmbuild/RPMS/x86_64/  yum/el10.x86_64/
+	bin/yum-pull el10 yum/el10.x86_64 x86_64
 yum9a:
-	rsync -avc el9a:~/rpmbuild/RPMS/aarch64/  yum/el9.aarch64/
+	bin/yum-pull el9a yum/el9.aarch64 aarch64
 yum10a:
-	rsync -avc el10a:~/rpmbuild/RPMS/aarch64/ yum/el10.aarch64/
+	bin/yum-pull el10a yum/el10.aarch64 aarch64
 
 
 ###############################################################

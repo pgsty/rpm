@@ -1,0 +1,23 @@
+#!/bin/bash
+set -eu
+
+builder=$1
+destination=$2
+shift 2
+
+# rpmbuild creates only the output directories needed by the packages it built.
+directories=$(ssh "$builder" 'cd ~/rpmbuild/RPMS && ls -1')
+sources=()
+for arch in "$@" noarch; do
+    if grep -Fxq "$arch" <<< "$directories"; then
+        sources+=("$builder:~/rpmbuild/RPMS/$arch/")
+    fi
+done
+
+if (( ${#sources[@]} == 0 )); then
+    echo "No RPM output directories for $* or noarch on $builder" >&2
+    exit 1
+fi
+
+mkdir -p "$destination"
+rsync -avc "${sources[@]}" "$destination/"

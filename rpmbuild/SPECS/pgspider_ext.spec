@@ -11,13 +11,13 @@
 
 Name:           %{sname}_%{pgmajorversion}
 Version:        1.3.0
-Release:        1PGSTY%{?dist}
+Release:        2PGSTY%{?dist}
 Summary:        Foreign data wrapper for remote PGSpider servers
 License:        PostgreSQL
 URL:            https://github.com/pgspider/%{sname}
 Source0:        %{sname}-%{version}.tar.gz
 Patch0:         pgspider_ext-1.3.0.patch
-Patch1:        pgspider_ext-1.3.0-pg19-compat.patch
+Patch1:         pgspider_ext-1.3.0-pg19-compat.patch
 
 BuildRequires:  postgresql%{pgmajorversion}-devel
 %if %llvm
@@ -36,7 +36,9 @@ data from multiple foreign data wrappers through a partitioned-table interface.
 %if 0%{?pgmajorversion} >= 18
 %patch -P 0 -p1
 %endif
+%if 0%{?pgmajorversion} == 19
 %patch -P 1 -p1
+%endif
 
 %build
 USE_PGXS=1 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags}
@@ -57,6 +59,9 @@ USE_PGXS=1 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} install DESTDI
 %endif
 
 %changelog
+* Thu Dec 03 2026 Ruohang Feng <rh@vonng.com> - 1.3.0-2PGSTY
+- Apply the PostgreSQL 19 compatibility patch only when building for PostgreSQL 19.
+
 * Sat Nov 21 2026 Ruohang Feng <rh@vonng.com> - 1.3.0-1PGSTY
 - Add PostgreSQL 19 compilation compatibility.
 

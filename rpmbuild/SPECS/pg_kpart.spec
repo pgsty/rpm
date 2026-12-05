@@ -13,7 +13,7 @@
 %endif
 
 %if 0%{?pgmajorversion} < 15 || 0%{?pgmajorversion} > 19
-%{error:pg_kpart 1.0 supports PostgreSQL 15 through 19}
+%{error:pg_kpart 2.0 supports PostgreSQL 15 through 19}
 %endif
 
 %if %llvm
@@ -23,14 +23,13 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        1.0
+Version:        2.0
 Release:        1PGSTY%{?dist}
 Summary:        Reject full partition scans that omit the partition key
 License:        ISC
 URL:            https://github.com/hexacluster/pg_kpart
 Source0:        %{sname}-%{version}.tar.gz
-Patch0:        pg_kpart-1.0-pg19-planner-hook.patch
-#               https://github.com/hexacluster/pg_kpart/archive/refs/tags/v1.0.tar.gz
+#               https://github.com/hexacluster/pg_kpart/archive/refs/tags/v2.0.tar.gz
 
 BuildRequires:  gcc
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
@@ -50,8 +49,6 @@ module in pg_extension.
 
 %prep
 %setup -q -n %{sname}-%{version}
-
-%patch -P 0 -p1
 
 %build
 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} USE_PGXS=1 %{?_smp_mflags}
@@ -75,6 +72,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} USE_PGXS=1 %{?_smp_mflags
 %endif
 
 %changelog
+* Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 2.0-1PGSTY
+- Update to 2.0 with native PostgreSQL 19 planner hook support.
+
 * Sat Nov 21 2026 Vonng <rh@vonng.com> - 1.0-1PGSTY
 - Adapt PostgreSQL 19 APIs while preserving earlier PostgreSQL paths
 

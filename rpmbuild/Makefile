@@ -552,7 +552,7 @@ plruby:
 	./build plruby 15 16 17 18
 
 pljs:
-	./build pljs 15 16 17 18
+	./build pljs 15 16 17 18 19
 
 plx:
 	./build plx 15 16 17 18 19

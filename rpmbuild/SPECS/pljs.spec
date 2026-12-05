@@ -1,5 +1,5 @@
-%if 0%{?pgmajorversion} > 18
-%{error:PostgreSQL 19 is not enabled for this recipe; see the PG19 audit record}
+%if 0%{?pgmajorversion} < 15 || 0%{?pgmajorversion} > 19
+%{error:pljs supports PostgreSQL 15 through 19}
 %endif
 
 %global pname pljs
@@ -17,20 +17,21 @@
 %endif
 
 %if %llvm
-%global with_llvm_arg %{nil}
+%global with_llvm_arg LLVM_BINPATH=%{_bindir}
 %else
 %global with_llvm_arg with_llvm=no
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	1.0.5
+Version:	1.0.6
 Release:	1PGSTY%{?dist}
 Summary:	Trusted JavaScript Language Extension for PostgreSQL
-License:	PostgreSQL
+License:	PostgreSQL AND MIT
 URL:		https://github.com/plv8/%{sname}
 Source0:	%{sname}-%{version}.tar.gz
-#           https://github.com/plv8/pljs/archive/refs/tags/v1.0.4.tar.gz
+#           https://api.pgxn.org/dist/pljs/1.0.6/pljs-1.0.6.zip
 
+BuildRequires:	patch
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 %if %llvm
 BuildRequires:	llvm-devel >= 19.0
@@ -47,15 +48,14 @@ PLJS can be used for stored procedures, triggers, and more.
 %prep
 %setup -q -n %{sname}-%{version}
 
+# The PGXN bundle includes an unpatched QuickJS source tree.
+patch --fuzz=0 -p1 < patches/01-shared-lib-build
+patch --fuzz=0 -p1 < patches/02-unicode-conflict
+cp -p deps/quickjs/LICENSE LICENSE.quickjs
+
 %build
-PATH=%{pginstdir}/bin:$PATH %{__make} clean
-# Build quickjs with -fPIC for shared library compatibility
-# closefrom() is only available in glibc 2.34+ (EL9+), not in EL8
-%if 0%{?rhel} >= 9 || 0%{?fedora}
-cd deps/quickjs && %{__make} libquickjs.a CFLAGS="-fPIC -O2 -g -Wall -Wno-array-bounds -Wno-format-truncation -Wno-infinite-recursion -fwrapv -D_GNU_SOURCE -DCONFIG_VERSION=\\\"2025-04-26\\\" -DHAVE_CLOSEFROM" && cd ../..
-%else
-cd deps/quickjs && %{__make} libquickjs.a CFLAGS="-fPIC -O2 -g -Wall -Wno-array-bounds -Wno-format-truncation -Wno-infinite-recursion -fwrapv -D_GNU_SOURCE -DCONFIG_VERSION=\\\"2025-04-26\\\"" && cd ../..
-%endif
+%set_build_flags
+%{__make} -C deps/quickjs %{?_smp_mflags} libquickjs.a
 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags}
 
 %install
@@ -63,6 +63,7 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags}
 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} install DESTDIR=%{buildroot}
 
 %files
+%license LICENSE LICENSE.quickjs
 %{pginstdir}/lib/%{pname}.so
 %{pginstdir}/share/extension/%{pname}.control
 %{pginstdir}/share/extension/%{pname}*sql
@@ -73,6 +74,10 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} install D
 %endif
 
 %changelog
+* Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 1.0.6-1PGSTY
+- Update to 1.0.6 and enable PostgreSQL 19.
+- Apply the two bundled upstream QuickJS patches to the PGXN sources.
+
 * Fri Sep 04 2026 Vonng <rh@vonng.com> - 1.0.5-1PGSTY
 - Align LLVM dependencies and the PGXS enablement toggle with pgrpms
 - Merge extension bitcode into the main package and retire the llvmjit subpackage

@@ -7,14 +7,14 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	1.2.0
+Version:	1.4.0
 Release:	1PGSTY%{?dist}
 Summary:	Finite state machine core SQL objects for PostgreSQL
-License:	Apache-2.0
+License:	AGPL-3.0-only
 URL:		https://github.com/pgfsm/fsm
 Source0:	%{sname}-%{version}.tar.gz
 BuildArch:	noarch
-# Normalized official fsm_core-v1.2.0 release ZIP with the upstream LICENSE.
+# Normalized official fsm_core-v1.4.0 release ZIP with the upstream LICENSE.
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 Requires:	postgresql%{pgmajorversion}-server
@@ -45,6 +45,9 @@ system. It requires ltree, pgmq and pg_cron at extension creation time.
 %{pginstdir}/share/extension/%{pname}--*.sql
 
 %changelog
+* Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 1.4.0-1PGSTY
+- Update to upstream 1.4.0 and ship its AGPL-3.0-only license.
+
 * Sat Nov 21 2026 Ruohang Feng <rh@vonng.com> - 1.2.0-1PGSTY
 - Update to upstream 1.2.0.
 - Require pg_cron and install the upstream license.

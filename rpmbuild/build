@@ -147,6 +147,9 @@ fi
 
 # The kernel's spec builds PostgreSQL 19 itself. Run it once.
 case "$EXTENSION_NAME" in
+    ivorysql)
+        [[ $# -gt 0 ]] || set -- 19
+        ;;
     openhalo|openhalodb|aux_mysql|openhalo-19|openhalo19|openhalodb-19)
         EXTENSION_NAME=openhalodb-19
         for major in "$@"; do

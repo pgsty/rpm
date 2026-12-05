@@ -1,8 +1,16 @@
-%global sname ivorysql-18
-%global pgmajorversion 18
+%{!?pgmajorversion:%global pgmajorversion 19}
+%if 0%{?pgmajorversion} == 19
+%global pgversion 19.0
+%global ivoryversion 6.0
+%else
+%if 0%{?pgmajorversion} != 18
+%{error:IvorySQL kernels are packaged for PostgreSQL 18 and 19}
+%endif
 %global pgversion 18.6
 %global ivoryversion 5.6
-%global pgbaseinstdir /usr/ivory-18
+%endif
+%global sname ivorysql-%{pgmajorversion}
+%global pgbaseinstdir /usr/ivory-%{pgmajorversion}
 # Private PostgreSQL ABI under a fork prefix, not a system libpq provider.
 %global __provides_exclude_from ^%{pgbaseinstdir}/lib/.*\\.so.*$
 %global __requires_exclude ^(libecpg(_compat)?|libpgtypes|libpq|libpqwalreceiver)\\.so.*$
@@ -17,7 +25,7 @@ Summary:        IvorySQL %{ivoryversion} PostgreSQL %{pgmajorversion} kernel
 License:        Apache-2.0 AND PostgreSQL
 URL:            https://github.com/IvorySQL/IvorySQL
 Source0:        ivorysql-%{ivoryversion}.tar.gz
-Patch0:         ivorysql-5.6-sequence-parser-mode.patch
+Patch0:         ivorysql-sequence-parser-mode.patch
 
 BuildRequires:  glibc-devel, bison >= 2.3, flex >= 2.5.35, gettext >= 0.10.35
 BuildRequires:  gcc-c++, readline-devel, zlib-devel >= 1.0.4
@@ -96,7 +104,7 @@ cd ../..
 MAKELEVEL=0 %{__make} %{?_smp_mflags} world-bin
 MAKELEVEL=0 %{__make} %{?_smp_mflags} -C contrib
 for dir in %{ivory_contrib}; do
-    MAKELEVEL=0 %{__make} %{?_smp_mflags} -C contrib/${dir}
+    MAKELEVEL=0 %{__make} %{?_smp_mflags} -C contrib/${dir} all
 done
 
 %install
@@ -127,6 +135,10 @@ getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/
 /sbin/ldconfig
 
 %changelog
+* Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 6.0-1PGSTY
+- Add the IvorySQL 6.0 kernel and bundled contrib for PostgreSQL 19.
+- Preserve the sequence syntax guard in PostgreSQL parser mode.
+
 * Sat Sep 19 2026 Ruohang Feng <rh@vonng.com> - 5.6-1PGSTY
 - Update to IvorySQL 5.6 based on PostgreSQL 18.6
 

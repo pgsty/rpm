@@ -1412,13 +1412,15 @@ openhalodb-19:
 openhalo openhalodb aux_mysql openhalo-19 openhalo19: openhalodb-19
 .PHONY: openhalo openhalodb aux_mysql openhalo-19 openhalo19 openhalodb-19
 
-ivorysql:
-	QA_RPATHS=3 rpmbuild -ba SPECS/ivorysql.spec
+ivorysql: ivorysql-19
+
+ivorysql-18 ivorysql-19:
+	QA_RPATHS=3 ./build ivorysql $(patsubst ivorysql-%,%,$@)
 
 ivorysql-contrib:
 	QA_RPATHS=3 rpmbuild -ba SPECS/ivorysql-contrib.spec
 
-ivorysql-all: ivorysql ivorysql-contrib
+ivorysql-all: ivorysql-18 ivorysql-contrib ivorysql-19
 
 pgtde: pgtde-18
 pgtde-18 pgtde-19:
@@ -1531,7 +1533,7 @@ rm-srpm:
 	pg_redis_pubsub kafka_fdw firebird_fdw aws_s3 documentdb pg_projection session_variable \
 	db2fce spat pgl_ddl_deploy wal2mongo pglogical_ticker logical_ddl pg_failover_slots db_migrator libpgfeutils \
 	libpgfeutils-install pgactive pgclone pgmqtt decoder_raw mimeo pg_bulkload postgresbson neon pdu \
-	pgdog pgdog-install pg_adhoc pg_filedump ivorysql ivorysql-contrib ivorysql-all agensgraph zlog polarstore polardb \
+	pgdog pgdog-install pg_adhoc pg_filedump ivorysql ivorysql-18 ivorysql-19 ivorysql-contrib ivorysql-all agensgraph zlog polarstore polardb \
 	pgtde pgtde-18 pgtde-19 pgedge pgedge-15 pgedge-16 pgedge-17 pgedge-18 antlr4 babelfish babelfish-17 babelfish-18 orioledb \
 	orioledb-16 orioledb-17 orioledb-18 orioledb-all cloudberry cloudberry-backup cloudberry-pxf \
 	ls-rpm ls-srpm rm-rpm rm-srpm

@@ -14,7 +14,7 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	1.14.0
+Version:	1.14.1
 Release:	1PGSTY%{?dist}
 Summary:	Semiring provenance and uncertainty management for PostgreSQL
 License:	MIT
@@ -89,6 +89,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} -f Makefile.internal PG_CXXFLAGS="-g" %{?_
 %endif
 
 %changelog
+* Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 1.14.1-1PGSTY
+- Update to upstream 1.14.1.
+
 * Sat Nov 21 2026 Vonng <rh@vonng.com> - 1.14.0-1PGSTY
 - Update to 1.14.0 and retain the validated packaging fixes
 

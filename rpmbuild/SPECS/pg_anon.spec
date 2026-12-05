@@ -8,16 +8,15 @@
 %endif
 
 Name:		pg_anon_%{pgmajorversion}
-Version:	3.3.2
-Release:	2PGSTY%{?dist}
+Version:	3.4.0
+Release:	1PGSTY%{?dist}
 Summary:	Anonymization & Data Masking for PostgreSQL
 License:	PostgreSQL
 URL:		https://gitlab.com/dalibo/%{sname}
 Source0:	%{sname}-%{version}.tar.gz
-#           https://gitlab.com/dalibo/postgresql_anonymizer/-/archive/3.3.2/postgresql_anonymizer-3.3.2.tar.gz
-Patch0:		pg-anon-3.3.2-lock-version.patch
-Patch1:         pg-anon-3.3.2-pgrx-0.20.1.patch
-Patch2:         pg-anon-3.3.2-sql-order.patch
+#           https://gitlab.com/dalibo/postgresql_anonymizer/-/archive/3.4.0/postgresql_anonymizer-3.4.0.tar.gz
+Patch1:         pg-anon-3.4.0-pgrx-0.20.1.patch
+Patch2:         pg-anon-3.4.0-sql-order.patch
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:	cargo clang rust rustfmt
@@ -30,8 +29,6 @@ PostgreSQL database.
 
 %prep
 %setup -q -n %{srcdir}
-patch -p1 --fuzz=0 < %{PATCH0}
-
 %patch -P1 -p1
 %patch -P2 -p1
 
@@ -82,6 +79,10 @@ cp -a %{_builddir}/%{srcdir}/data/fr_FR %{buildroot}%{pginstdir}/share/extension
 %exclude /usr/lib/.build-id
 
 %changelog
+* Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 3.4.0-1PGSTY
+- Update to upstream 3.4.0.
+- Refresh pgrx 0.20.1 and SQL ordering against the new masking functions.
+
 * Tue Nov 24 2026 Ruohang Feng <rh@vonng.com> - 3.3.2-2PGSTY
 - Order generated SQL so the anon schema is trusted before masking policies use it.
 

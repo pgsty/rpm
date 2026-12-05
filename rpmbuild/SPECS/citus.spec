@@ -14,9 +14,9 @@
 %else
 %global citus_release 9
 %if 0%{?pgmajorversion} == 15
-%global citus_version 13.5.0
+%global citus_version 13.6.0
 %else
-%global citus_version 14.3.0
+%global citus_version 14.4.1
 %endif
 %endif
 
@@ -123,6 +123,12 @@ make %{with_llvm_arg} install DESTDIR=%{buildroot}
 - Build Citus 15.0.0 and columnar for PostgreSQL 17 through 19.
 - Upstream has no extension update path from 14.3-1 to 15.0-1 for
   either citus or citus_columnar.
+
+* Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 14.4.1-9PGSTY
+- Build upstream 14.4.1 for PostgreSQL 16.
+
+* Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 13.6.0-9PGSTY
+- Build upstream 13.6.0 for PostgreSQL 15.
 
 * Sat Oct 24 2026 Vonng <rh@vonng.com> - 14.3.0-9PGSTY
 - Update PostgreSQL 16-18 to upstream 14.3.0

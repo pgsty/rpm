@@ -22,16 +22,15 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        0.4.2
+Version:        0.4.3
 Release:        1PGSTY%{?dist}
 Summary:        PostgreSQL query telemetry exporter to ClickHouse
 License:        Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT AND OpenSSL
 URL:            https://github.com/ClickHouse/pg_stat_ch
 Source0:        %{sname}-%{version}.tar.gz
-Patch0:         pg_stat_ch-0.4.2-package-version.patch
-Patch1:         pg_stat_ch-0.4.2-vcpkg-debug-info.patch
-Patch2:         pg_stat_ch-0.4.2-snappy-avx-header.patch
-# Normalized from https://api.pgxn.org/dist/pg_stat_ch/0.4.2/pg_stat_ch-0.4.2.zip
+Patch1:         pg_stat_ch-0.4.3-vcpkg-debug-info.patch
+Patch2:         pg_stat_ch-0.4.3-snappy-avx-header.patch
+# Normalized from https://api.pgxn.org/dist/pg_stat_ch/0.4.3/pg_stat_ch-0.4.3.zip
 
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:  bison cmake flex gcc gcc-c++ git make ninja-build openssl-devel
@@ -45,7 +44,6 @@ OpenTelemetry dependency stack for PostgreSQL %{pgmajorversion}.
 
 %prep
 %autosetup -N -n %{srcdir}
-%patch -P 0 -p1
 %patch -P 1 -p1
 %if 0%{?rhel} >= 10
 %patch -P 2 -p1
@@ -114,6 +112,10 @@ test -f %{buildroot}%{pginstdir}/share/extension/%{pname}--0.3--0.4.sql
 %{pginstdir}/share/extension/%{pname}*.sql
 
 %changelog
+* Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 0.4.3-1PGSTY
+- Update to 0.4.3 with the bundled upstream clickhouse-c sources.
+- Use the upstream package version override and retain dependency DWARF.
+
 * Sat Nov 21 2026 Vonng <rh@vonng.com> - 0.4.2-1PGSTY
 - Update to upstream 0.4.2 and validate its PostgreSQL 19 support
 - Retire EL8 and split package version, dependency debug and EL10 Snappy patches

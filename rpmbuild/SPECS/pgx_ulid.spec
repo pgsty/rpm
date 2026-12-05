@@ -7,13 +7,12 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	0.3.0
+Version:	0.3.1
 Release:	1PGSTY%{?dist}
 Summary:	ULID type and functions for PostgreSQL
 License:	MIT
 URL:		https://github.com/pksunkara/%{pname}
 Source0:    %{sname}-%{version}.tar.gz
-Patch0:     pgx-ulid-0.3.0-lock-version.patch
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:	cargo clang rust rustfmt
@@ -26,7 +25,6 @@ and timestamp values.
 
 %prep
 %setup -q -n %{sname}-%{version}
-%patch -P0 -p1
 
 %build
 export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.0}"
@@ -66,6 +64,9 @@ cp -a %{_builddir}/%{sname}-%{version}/target/release/%{pname}-pg%{pgmajorversio
 %exclude /usr/lib/.build-id
 
 %changelog
+* Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 0.3.1-1PGSTY
+- Update to upstream 0.3.1 and use its lockfile and upgrade SQL.
+
 * Mon Nov 30 2026 Ruohang Feng <rh@vonng.com> - 0.3.0-1PGSTY
 - Update to upstream 0.3.0 with native pgrx 0.20.1 support.
 - Align the root crate version in the upstream lockfile.

@@ -344,7 +344,7 @@ hunspell:
 #                       Category: OLAP                        #
 ###############################################################
 citus:
-	./build citus 15 16 17 18
+	./build citus 17 18 19
 
 hydra:
 	./build hydra 15 16 #17 not ready yet

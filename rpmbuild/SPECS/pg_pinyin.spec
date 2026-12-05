@@ -6,26 +6,41 @@
 %{error:pg_pinyin requires PostgreSQL 15 through 19}
 %endif
 
+%if 0%{?pgmajorversion} == 15
+%global pg_min_version 15.20
+%endif
+%if 0%{?pgmajorversion} == 16
+%global pg_min_version 16.16
+%endif
+%if 0%{?pgmajorversion} == 17
+%global pg_min_version 17.12
+%endif
+%if 0%{?pgmajorversion} == 18
+%global pg_min_version 18.7
+%endif
+%if 0%{?pgmajorversion} == 19
+%global pg_min_version 19.0
+%endif
+
 Name:		%{sname}_%{pgmajorversion}
-Version:	0.0.9
+Version:	0.0.10
 Release:	1PGSTY%{?dist}
 Summary:	Pinyin romanization and search helpers for PostgreSQL
 License:	MIT
 URL:		https://github.com/aiyou178/pg_pinyin
 Source0:	%{sname}-%{version}.tar.gz
-Patch0:         pg-pinyin-0.0.9-pgrx-0.20.1.patch
-#           https://github.com/aiyou178/pg_pinyin/archive/refs/tags/v0.0.9.tar.gz
+#           https://github.com/aiyou178/pg_pinyin/archive/refs/tags/v0.0.10.tar.gz
 
-BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
+BuildRequires:	postgresql%{pgmajorversion}-devel >= %{pg_min_version}
+BuildRequires:	pgdg-srpm-macros >= 1.0.27
 BuildRequires:	cargo clang rust rustfmt
-Requires:	postgresql%{pgmajorversion}-server
+Requires:	postgresql%{pgmajorversion}-server >= %{pg_min_version}
 
 %description
 Pinyin romanization and search helpers for PostgreSQL.
 
 %prep
 %setup -q -n %{sname}-%{version}
-%patch -P0 -p1
 
 %build
 export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.0}"
@@ -68,6 +83,10 @@ cp -a %{_builddir}/%{sname}-%{version}/target/release/%{pname}-pg%{pgmajorversio
 %exclude /usr/lib/.build-id
 
 %changelog
+* Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 0.0.10-1PGSTY
+- Update to 0.0.10 with upstream pgrx 0.20.1 and PostgreSQL 19 support.
+- Require the minimum PostgreSQL minor supported by this release.
+
 * Mon Nov 23 2026 Ruohang Feng <rh@vonng.com> - 0.0.9-1PGSTY
 - Build with pgrx and cargo-pgrx 0.20.1 on Rust 1.100.0.
 

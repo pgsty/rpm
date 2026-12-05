@@ -24,13 +24,13 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	1.18.1
+Version:	1.18.5
 Release:	1PGSTY%{?dist}
 Summary:	Full-text search with BM25 ranking for PostgreSQL
 License:	PostgreSQL AND MIT
 URL:		https://codeberg.org/gregburd/pg_fts
 Source0:	%{sname}-%{version}.tar.gz
-#           https://codeberg.org/gregburd/pg_fts/archive/v1.18.1.tar.gz
+#           https://codeberg.org/gregburd/pg_fts/archive/v1.18.5.tar.gz
 # Repacked with GNU tar to use a versioned archive root.
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
@@ -68,6 +68,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} LLVM_BINPATH=%{llvm_binpa
 %endif
 
 %changelog
+* Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 1.18.5-1PGSTY
+- Update to upstream 1.18.5.
+
 * Wed Nov 25 2026 Ruohang Feng <rh@vonng.com> - 1.18.1-1PGSTY
 - Update to upstream 1.18.1.
 

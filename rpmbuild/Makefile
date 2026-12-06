@@ -1620,8 +1620,15 @@ colnames:
 .PHONY: pg_nanotime pg_tre
 
 # Mimus has its own SDK and ABI. Build/install mimus-19 and its devel RPM first.
-.PHONY: mimus-19
+mimus_components := mimus-19-vector
+.PHONY: mimus-19 mimus-19-extensions $(mimus_components)
+mimus-19-extensions: $(mimus_components)
 
 mimus-19:
 	python3 SPECS/mimus/stage.py --rpm kernel SOURCES "$(MIMUS_INPUT)" ../src
 	QA_RPATHS=3 ./build mimus 19
+
+$(mimus_components): mimus_component = $(@:mimus-19-%=%)
+$(mimus_components):
+	python3 SPECS/mimus/stage.py --rpm $(mimus_component) SOURCES "$(MIMUS_INPUT)" ../src SPECS/patches
+	QA_RPATHS=3 ./build mimus-$(mimus_component) 19

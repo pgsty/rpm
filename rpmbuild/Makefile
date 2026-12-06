@@ -1620,7 +1620,7 @@ colnames:
 .PHONY: pg_nanotime pg_tre
 
 # Mimus has its own SDK and ABI. Build/install mimus-19 and its devel RPM first.
-mimus_components := mimus-19-pgtde \
+mimus_components := mimus-19-pgtde mimus-19-mysql \
 	mimus-19-vector
 .PHONY: mimus-19 mimus-19-extensions $(mimus_components)
 mimus-19-extensions: $(mimus_components)

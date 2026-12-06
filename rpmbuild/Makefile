@@ -1618,3 +1618,10 @@ colnames:
 	./build colnames 15 16 17 18 19
 
 .PHONY: pg_nanotime pg_tre
+
+# Mimus has its own SDK and ABI. Build/install mimus-19 and its devel RPM first.
+.PHONY: mimus-19
+
+mimus-19:
+	python3 SPECS/mimus/stage.py --rpm kernel SOURCES "$(MIMUS_INPUT)" ../src
+	QA_RPATHS=3 ./build mimus 19

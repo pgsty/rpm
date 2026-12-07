@@ -6,13 +6,13 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        0.2.11
+Version:        0.2.12
 Release:        1PGSTY%{?dist}
 Summary:        Find PostgreSQL constraints, indexes and triggers that are no longer enforced
 License:        Apache-2.0
 URL:            https://github.com/Manuelreyesbravo/pg_promise_guard
 Source0:        %{sname}-%{version}.tar.gz
-# https://github.com/Manuelreyesbravo/pg_promise_guard/archive/refs/tags/v0.2.11.tar.gz
+# https://github.com/Manuelreyesbravo/pg_promise_guard/archive/refs/tags/v0.2.12.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
@@ -41,5 +41,8 @@ PATH=%{pginstdir}/bin:$PATH %{__make} install DESTDIR=%{buildroot}
 %{pginstdir}/share/extension/%{sname}--*.sql
 
 %changelog
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 0.2.12-1PGSTY
+- Update to upstream 0.2.12.
+
 * Sat Nov 28 2026 Ruohang Feng <rh@vonng.com> - 0.2.11-1PGSTY
 - Package pg_promise_guard and its SQL upgrade scripts.

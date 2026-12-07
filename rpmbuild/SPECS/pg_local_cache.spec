@@ -23,14 +23,13 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	3.1.0
+Version:	3.1.1
 Release:	1PGSTY%{?dist}
 Summary:	Transaction-aware cache for PostgreSQL primary-key reads
 License:	MIT
 URL:		https://github.com/profundium/pg_local_cache
 Source0:	%{sname}-%{version}.tar.gz
-Patch0:        pg_local_cache-3.1.0-pg19-compat.patch
-#           official v3.1.0 release tarball
+#           official v3.1.1 release tarball
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:	openssl-devel
@@ -50,8 +49,6 @@ and PostgreSQL restarted before its cache workers can be used.
 
 %prep
 %setup -q -n %{sname}-%{version}
-
-%patch -P 0 -p1
 
 %build
 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags}
@@ -73,6 +70,10 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} install DESTDIR=%{buildro
 %endif
 
 %changelog
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 3.1.1-1PGSTY
+- Update to upstream 3.1.1.
+- Use upstream PostgreSQL 19 shared memory compatibility.
+
 * Sat Nov 21 2026 Vonng <rh@vonng.com> - 3.1.0-1PGSTY
 - Adapt PostgreSQL 19 APIs with version-conditional compatibility
 

@@ -6,13 +6,13 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        0.4.10
+Version:        0.5.0
 Release:        1PGSTY%{?dist}
 Summary:        Catalog-derived grammars and schema drift checks
 License:        Apache-2.0
 URL:            https://github.com/Manuelreyesbravo/pg_grammar_guard
 Source0:        %{sname}-%{version}.tar.gz
-# https://github.com/Manuelreyesbravo/pg_grammar_guard/archive/refs/tags/v0.4.10.tar.gz
+# https://github.com/Manuelreyesbravo/pg_grammar_guard/archive/refs/tags/v0.5.0.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
@@ -41,6 +41,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} install DESTDIR=%{buildroot} DOCS=
 %{pginstdir}/share/extension/%{sname}--*.sql
 
 %changelog
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 0.5.0-1PGSTY
+- Update to upstream 0.5.0.
+
 * Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 0.4.10-1PGSTY
 - Update to upstream 0.4.10.
 

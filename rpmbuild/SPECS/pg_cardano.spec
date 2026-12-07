@@ -7,7 +7,7 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	1.2.1
+Version:	1.2.3
 Release:	1PGSTY%{?dist}
 Summary:	Cardano-related tools, including cryptographic functions, address encoding/decoding, and blockchain data processing.
 License:	MIT
@@ -66,6 +66,9 @@ cp -a %{_builddir}/%{sname}-%{version}/target/release/%{pname}-pg%{pgmajorversio
 %exclude /usr/lib/.build-id
 
 %changelog
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 1.2.3-1PGSTY
+- Update to upstream 1.2.3.
+
 * Mon Nov 30 2026 Ruohang Feng <rh@vonng.com> - 1.2.1-1PGSTY
 - Update to upstream 1.2.1 with native pgrx 0.20.1 support.
 

@@ -14,7 +14,7 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        1.3.2
+Version:        1.3.3
 Release:        1PGSTY%{?dist}
 Summary:        Geospatial trajectory data management and analysis platform
 # MobilityDB is PostgreSQL-licensed; the shared library embeds GPL-2.0-or-later
@@ -22,13 +22,10 @@ Summary:        Geospatial trajectory data management and analysis platform
 License:        PostgreSQL AND GPL-2.0-or-later
 URL:            https://mobilitydb.com/
 Source0:        %{sname}-%{version}.tar.gz
-# https://github.com/MobilityDB/MobilityDB/archive/refs/tags/v1.3.2.tar.gz
+# https://github.com/MobilityDB/MobilityDB/archive/refs/tags/v1.3.3.tar.gz
 
-# Rebased PGDG/Debian mobilitydb 1.3.0-2 patches, in their original order.
-Patch0:         mobilitydb-1.3.1.patch
 # Upstream fix for in-place mutation of stored geometry inputs.
-Patch1:         mobilitydb-1.3.2-preserve-geometry-input.patch
-Patch2:         mobilitydb-1.3.2-pg19-headers.patch
+Patch0:         mobilitydb-1.3.2-preserve-geometry-input.patch
 
 # Debian limits builds to 64-bit little-endian architectures. These are the two
 # such architectures in the PGSTY RPM matrix.
@@ -90,6 +87,11 @@ DESTDIR=%{buildroot} cmake --install build
 %{pginstdir}/share/extension/mobilitydb_datagen--*.sql
 
 %changelog
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 1.3.3-1PGSTY
+- Update to upstream 1.3.3.
+- Keep the geometry input fix and drop the obsolete build patches.
+- Upstream provides fresh-install SQL only for mobilitydb_datagen 1.3.3.
+
 * Sat Nov 21 2026 Vonng <rh@vonng.com> - 1.3.2-1PGSTY
 - Update to 1.3.2 and retain the validated packaging fixes
 - Include explicit math and heap tuple declarations for PostgreSQL 19

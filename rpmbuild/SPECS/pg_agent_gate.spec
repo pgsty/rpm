@@ -8,15 +8,15 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        0.4.4
+Version:        0.4.5
 Release:        1PGSTY%{?dist}
 Summary:        Server-side SQL proposal and approval gate for agent roles
 License:        Apache-2.0
 URL:            https://github.com/Manuelreyesbravo/pg_agent_gate
 Source0:        %{sname}-%{version}.tar.gz
-# https://github.com/Manuelreyesbravo/pg_agent_gate/archive/refs/tags/v0.4.4.tar.gz
-# SHA256: b4485321d0c0721c590d25a465aeb195380f68613a7d5b9db24497bcb33d1161
-Patch0:         pg-agent-gate-0.4.4-pgrx-0.20.1.patch
+# https://github.com/Manuelreyesbravo/pg_agent_gate/archive/refs/tags/v0.4.5.tar.gz
+# SHA256: 7b410572c149ad0c838a51b9199508ae784e1b163bd24341b69d95e224ae7931
+Patch0:         pg-agent-gate-0.4.5-pgrx-0.20.1.patch
 
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:  cargo clang rust rustfmt
@@ -68,6 +68,10 @@ cp -a sql/%{pname}--*.sql %{buildroot}%{pginstdir}/share/extension/
 %exclude /usr/lib/.build-id
 
 %changelog
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 0.4.5-1PGSTY
+- Update to upstream 0.4.5.
+- Rebase the pgrx 0.20.1 compatibility patch.
+
 * Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 0.4.4-1PGSTY
 - Update to upstream 0.4.4.
 

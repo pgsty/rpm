@@ -20,14 +20,14 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        4.6.6
+Version:        4.6.7
 Release:        1PGSTY%{?dist}
 Summary:        Native index access method for approximate regular expressions
 License:        MIT AND BSD-2-Clause
 URL:            https://codeberg.org/gregburd/pg_tre
 Source0:        %{sname}-%{version}.tar.gz
 # Complete upstream release archive, including the pinned TRE and Lime sources:
-# https://api.pgxn.org/dist/pg_tre/4.6.6/pg_tre-4.6.6.zip (normalized with GNU tar)
+# https://api.pgxn.org/dist/pg_tre/4.6.7/pg_tre-4.6.7.zip (normalized with GNU tar)
 Patch0:         pg_tre-4.6.5-build-flags.patch
 
 BuildRequires:  gcc make git autoconf automake libtool gettext-devel m4
@@ -73,6 +73,10 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?pgxs_rpath_arg} instal
 %endif
 
 %changelog
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 4.6.7-1PGSTY
+- Update to upstream 4.6.7.
+- Keep distribution build flags for bundled TRE and Lime.
+
 * Wed Nov 25 2026 Ruohang Feng <rh@vonng.com> - 4.6.6-1PGSTY
 - Update to upstream 4.6.6.
 

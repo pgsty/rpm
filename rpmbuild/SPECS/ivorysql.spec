@@ -2,36 +2,65 @@
 %if 0%{?pgmajorversion} == 19
 %global pgversion 19.0
 %global ivoryversion 6.0
-%else
-%if 0%{?pgmajorversion} != 18
-%{error:IvorySQL kernels are packaged for PostgreSQL 18 and 19}
-%endif
+%elif 0%{?pgmajorversion} == 18
 %global pgversion 18.6
 %global ivoryversion 5.6
+%elif 0%{?pgmajorversion} == 17
+%global pgversion 17.6
+%global ivoryversion 4.6
+%elif 0%{?pgmajorversion} == 16
+%global pgversion 16.4
+%global ivoryversion 3.4
+%elif 0%{?pgmajorversion} == 15
+%global pgversion 15.3
+%global ivoryversion 2.3
+%else
+%{error:IvorySQL supports pgmajorversion 15 through 19}
+%endif
+%if 0%{?pgmajorversion} >= 18
+%global ivoryrelease 2
+%else
+%global ivoryrelease 1
 %endif
 %global sname ivorysql-%{pgmajorversion}
 %global pgbaseinstdir /usr/ivory-%{pgmajorversion}
 # Private PostgreSQL ABI under a fork prefix, not a system libpq provider.
 %global __provides_exclude_from ^%{pgbaseinstdir}/lib/.*\\.so.*$
 %global __requires_exclude ^(libecpg(_compat)?|libpgtypes|libpq|libpqwalreceiver)\\.so.*$
+%if 0%{?pgmajorversion} == 15
+%global ivory_contrib orafce
+%else
 %global ivory_contrib ivorysql_ora ora_btree_gin ora_btree_gist
+%endif
 
 %define _build_id_links none
 
 Name:           %{sname}
 Version:        %{ivoryversion}
-Release:        1PGSTY%{?dist}
+Release:        %{ivoryrelease}PGSTY%{?dist}
 Summary:        IvorySQL %{ivoryversion} PostgreSQL %{pgmajorversion} kernel
 License:        Apache-2.0 AND PostgreSQL
 URL:            https://github.com/IvorySQL/IvorySQL
 Source0:        ivorysql-%{ivoryversion}.tar.gz
+%if 0%{?pgmajorversion} == 15
+Patch0:         ivorysql-2.3-sequence-parser-mode.patch
+Patch2:         ivorysql-2.3-libxml.patch
+%else
 Patch0:         ivorysql-sequence-parser-mode.patch
+%endif
+
+%if 0%{?pgmajorversion} <= 17
+Patch1:         ivorysql-%{ivoryversion}-llvm.patch
+%endif
 
 BuildRequires:  glibc-devel, bison >= 2.3, flex >= 2.5.35, gettext >= 0.10.35
 BuildRequires:  gcc-c++, readline-devel, zlib-devel >= 1.0.4
 BuildRequires:  libselinux-devel >= 2.0.93, libxml2-devel, libxslt-devel, libuuid-devel
 BuildRequires:  lz4-devel, libzstd-devel, libicu-devel, openldap-devel, pam-devel, python3-devel, tcl-devel
+%if 0%{?pgmajorversion} >= 18
 BuildRequires:  liburing-devel, numactl-devel
+Requires:       liburing, numactl-libs
+%endif
 BuildRequires:  systemtap-sdt-devel, openssl-devel, systemd, systemd-devel, krb5-devel
 BuildRequires:  clang, llvm, clang-devel, llvm-devel
 %if 0%{?rhel} >= 10
@@ -42,7 +71,7 @@ BuildRequires:  perl, perl-ExtUtils-Embed, perl-FindBin
 BuildRequires:  perl-interpreter < 4:5.30
 BuildRequires:  perl-devel, perl(ExtUtils::Embed), perl(ExtUtils::MakeMaker)
 %endif
-Requires:       systemd, lz4-libs, libzstd >= 1.4.0, liburing, numactl-libs, /sbin/ldconfig, libicu, openssl-libs >= 1.1.1k, libxml2, tzdata
+Requires:       systemd, lz4-libs, libzstd >= 1.4.0, /sbin/ldconfig, libicu, openssl-libs >= 1.1.1k, libxml2, tzdata
 Requires:       krb5-libs, openldap, pam, readline, zlib
 Requires(pre):  shadow-utils
 
@@ -56,6 +85,12 @@ runtime, development headers, PGXS files, and bundled contrib extensions under
 %setup -q -c -T
 tar --strip-components=1 -xzf %{SOURCE0}
 %patch -P 0 -p1
+%if 0%{?pgmajorversion} <= 17
+%patch -P 1 -p1
+%endif
+%if 0%{?pgmajorversion} == 15
+%patch -P 2 -p1
+%endif
 
 %build
 %set_build_flags
@@ -73,12 +108,13 @@ export CFLAGS
 --libdir=%{pgbaseinstdir}/lib \
 --docdir=%{pgbaseinstdir}/doc \
 --htmldir=%{pgbaseinstdir}/doc/html \
---with-extra-version=" (IvorySQL %{ivoryversion})" \
 --with-system-tzdata=/usr/share/zoneinfo \
 --with-lz4 \
 --with-zstd \
+%if 0%{?pgmajorversion} >= 18
 --with-liburing \
 --with-libnuma \
+%endif
 --with-uuid=e2fs \
 --with-libxml \
 --with-libxslt \
@@ -107,6 +143,10 @@ for dir in %{ivory_contrib}; do
     MAKELEVEL=0 %{__make} %{?_smp_mflags} -C contrib/${dir} all
 done
 
+%check
+grep -Fxq '#define PG_VERSION "%{pgversion}"' src/include/pg_config.h
+grep -Fq '#define PG_VERSION_STR "PostgreSQL %{pgversion} (IvorySQL %{ivoryversion}) on ' src/include/pg_config.h
+
 %install
 %{__rm} -rf %{buildroot}
 %{__make} DESTDIR=%{buildroot} VERBOSE=1 %{?_smp_mflags} install-world-bin
@@ -116,7 +156,13 @@ for dir in %{ivory_contrib}; do
 done
 
 %files
-%doc README.md README_CN.md HISTORY Notice
+%doc README.md HISTORY
+%if 0%{?pgmajorversion} >= 17
+%doc Notice
+%endif
+%if 0%{?pgmajorversion} >= 18
+%doc README_CN.md
+%endif
 %license COPYRIGHT LICENSE
 %{pgbaseinstdir}/lib/*
 %{pgbaseinstdir}/bin/*
@@ -135,6 +181,13 @@ getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/
 /sbin/ldconfig
 
 %changelog
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - %{ivoryversion}-%{ivoryrelease}PGSTY
+%if 0%{?pgmajorversion} >= 18
+- Use upstream version strings so the server banner identifies IvorySQL once.
+%else
+- Package IvorySQL %{ivoryversion} with the PostgreSQL %{pgversion} core and its Oracle contrib.
+%endif
+
 * Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 6.0-1PGSTY
 - Add the IvorySQL 6.0 kernel and bundled contrib for PostgreSQL 19.
 - Preserve the sequence syntax guard in PostgreSQL parser mode.

@@ -12,16 +12,16 @@
 Name:           %{sname}
 Version:        %{ivoryversion}
 %if 0%{?rhel} == 8
-Release:        2PGSTY%{?dist}
-%else
 Release:        3PGSTY%{?dist}
+%else
+Release:        4PGSTY%{?dist}
 %endif
 Summary:        External extensions for IvorySQL 5 / PostgreSQL 18
 License:        Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-or-later AND ISC AND MIT AND PostgreSQL
 URL:            https://github.com/IvorySQL/IvorySQL
-Source0:        %{sname}-%{version}-sources.tar.gz
-Source1:        ivorysql-contrib-build-%{version}.sh
-Source2:        ivorysql-18-contrib-%{version}-extensions.md
+Source0:        %{sname}-%{version}-sources-vector-1.0.0.tar.gz
+Source1:        ivorysql-contrib-build-%{version}-vector-1.0.0.sh
+Source2:        ivorysql-18-contrib-%{version}-vector-1.0.0-extensions.md
 Source3:        sfcgal-config-pkgconf
 Patch0:         ivorysql-contrib-5.6-pgdg-geo.patch
 Patch1:         ivorysql-postgis-3.5.4-gdal313.patch
@@ -127,6 +127,9 @@ grep -Eq "^default_version[[:space:]]*=[[:space:]]*'?2[.]8'?" \
 %{pgbaseinstdir}
 
 %changelog
+* Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - 5.6-4PGSTY
+- Rebuild the contrib bundle with pgvector 1.0.0 (release 3 on EL8).
+
 * Tue Dec 01 2026 Ruohang Feng <rh@vonng.com> - 5.6-3PGSTY
 - Rebuild against Groonga 16.1.8 and use GCC Toolset 15 for its headers on EL8.
 

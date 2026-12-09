@@ -223,7 +223,7 @@ build_system_stats() {
 }
 
 build_vector() {
-  local directory="${WORK_DIR}/pgvector-0.8.7"
+  local directory="${WORK_DIR}/pgvector-1.0.0"
   # Upstream defaults to -march=native. Production packages must also run
   # on other CPUs of the same architecture, including machines without AVX-512.
   make -C "${directory}" -j"${JOBS}" PG_CONFIG="${PG_CONFIG}" USE_PGXS=1 OPTFLAGS=""
@@ -378,7 +378,7 @@ main() {
     postgis-3.5.4.tar.gz
     redis_fdw-20a4c07.tar.gz
     system_stats-4.0.tar.gz
-    pgvector-0.8.7.tar.gz
+    pgvector-1.0.0.tar.gz
     wal2json-2.6.tar.gz
     zhparser-2.3.tar.gz
     pg_bulkload-VERSION3_1_23.tar.gz

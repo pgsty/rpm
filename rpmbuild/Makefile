@@ -1442,7 +1442,7 @@ polarstore:
 	rpmbuild -ba SPECS/polarstore.spec
 
 polardb:
-	QA_RPATHS=3 rpmbuild -ba SPECS/polardb.spec
+	QA_RPATHS=3 ./build polardb 17
 
 pgedge: pgedge-18
 pgedge-18:

@@ -10,7 +10,7 @@
 
 Name:           %{sname}-%{pgmajorversion}
 Version:        17.12.1.0
-Release:        1PGSTY%{?dist}
+Release:        2PGSTY%{?dist}
 Summary:        PolarDB PostgreSQL %{pgmajorversion} kernel
 License:        Apache-2.0 AND PostgreSQL AND BSD-2-Clause AND BSD-3-Clause AND MIT AND Spencer-94
 URL:            https://github.com/polardb/PolarDB-for-PostgreSQL
@@ -42,6 +42,7 @@ PGXS files, and bundled contrib extensions under %{pgbaseinstdir}.
 
 %prep
 %setup -q -n PolarDB-for-PostgreSQL-%{version}
+sed -i 's/(PolarDB \$POLAR_PG_VERSION build \$POLAR_COMMIT\$debug_string) on \$host_cpu-\$host_os/(PolarDB $POLAR_PG_VERSION) on $host_cpu-$host_os, build $POLAR_COMMIT$debug_string/' configure configure.ac
 sed -i -e 's|^POLAR_COMMIT=.*|POLAR_COMMIT="%{polar_commit}"|' configure configure.ac
 sed -i -e 's|^port=$(random_unused_port)|port=%{pgport}|' build.sh
 patch -p1 --fuzz=0 < %{PATCH0}
@@ -174,6 +175,9 @@ getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/
 /sbin/ldconfig
 
 %changelog
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 17.12.1.0-2PGSTY
+- Keep the PolarDB build commit after the platform in the version banner.
+
 * Wed Nov 25 2026 Ruohang Feng <rh@vonng.com> - 17.12.1.0-1PGSTY
 - Update to upstream 17.12.1.0.
 

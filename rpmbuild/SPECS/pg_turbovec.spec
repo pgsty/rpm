@@ -17,6 +17,7 @@ Source0:        %{sname}-%{version}.tar.gz
 #               https://codeberg.org/gregburd/pg_turbovec/archive/v2.17.1.tar.gz
 # Repacked with GNU tar to use a versioned archive root.
 Patch0:         pg-turbovec-2.17.0-pgrx-0.20.1.patch
+Patch1:         pg-turbovec-2.17.1-getstruct.patch
 
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:  cargo clang git rust rustfmt
@@ -30,6 +31,7 @@ nearest-neighbor search with L2, inner-product, cosine, and L1 distances.
 %prep
 %setup -q -n %{srcdir}
 patch -p1 --fuzz=0 < %{PATCH0}
+patch -p1 --fuzz=0 < %{PATCH1}
 
 %build
 export CARGO_PROFILE_RELEASE_DEBUG="${CARGO_PROFILE_RELEASE_DEBUG:-2}"
@@ -87,6 +89,7 @@ install -m 644 LICENSE %{buildroot}%{_licensedir}/%{name}/
 %changelog
 * Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - 2.17.1-1PGSTY
 - Update to upstream 2.17.1.
+- Use the pgrx tuple accessor for pg_class on PostgreSQL 15.
 
 * Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 2.17.0-1PGSTY
 - Update to 2.17.0 and refresh the pgrx 0.20.1 adaptation.

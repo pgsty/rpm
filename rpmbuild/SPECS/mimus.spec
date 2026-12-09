@@ -37,6 +37,7 @@ Contributed modules from this kernel, including uuid-ossp and tsm_system_rows.
 %prep
 echo 'b60407013e942d233cb6ac6ecccd656b2610920e7a9cd6ca86bb63c106de5461  %{SOURCE0}' | sha256sum -c -
 %setup -q -n kernel
+sed -i 's|"PostgreSQL \$PG_VERSION on |"PostgreSQL $PG_VERSION (Mimus %{version}) on |' configure configure.ac
 
 %build
 %set_build_flags
@@ -62,4 +63,5 @@ done
 
 %changelog
 * Sun Dec 06 2026 Ruohang Feng <rh@vonng.com> - 19.0.1-1PGSTY
+- Identify Mimus in the PostgreSQL version banner.
 - Package the frozen Mimus 19.0.1 kernel, development kit and upstream contrib.

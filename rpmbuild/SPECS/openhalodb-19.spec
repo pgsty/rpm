@@ -7,7 +7,7 @@
 
 Name:           openhalodb-19
 Version:        19.0.0
-Release:        1PGSTY%{?dist}
+Release:        2PGSTY%{?dist}
 Summary:        PostgreSQL 19 kernel with the OpenHalo MySQL protocol and SQL dialect
 License:        PostgreSQL AND GPL-3.0-or-later
 URL:            https://github.com/pgsty/openhalo
@@ -31,6 +31,7 @@ provider are installed together under %{pgbaseinstdir}.
 
 %prep
 %autosetup -n openhalo-%{version} -p1
+sed -i 's|"PostgreSQL \$PG_VERSION on |"PostgreSQL $PG_VERSION (openHalo %{version}) on |' configure configure.ac
 
 %build
 %set_build_flags
@@ -73,5 +74,8 @@ getent passwd postgres >/dev/null || useradd -M -r -u 26 -g postgres -d /var/lib
 %{pgbaseinstdir}
 
 %changelog
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 19.0.0-2PGSTY
+- Identify the kernel once in the PostgreSQL version banner.
+
 * Tue Nov 24 2026 Ruohang Feng <rh@vonng.com> - 19.0.0-1PGSTY
 - Package OpenHalo 19.0.0 with PostgreSQL 19.0, aux_mysql 2.0 and LLVM JIT

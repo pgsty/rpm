@@ -168,7 +168,7 @@ pg_tde_sql=$("${PRIMARY_PSQL[@]}" -Atc "SELECT extversion FROM pg_extension WHER
 [[ "${pg_tde_sql}" == "${expected_sql}" ]] || fail "unexpected pg_tde SQL version: ${pg_tde_sql}"
 vector_version=$("${PRIMARY_PSQL[@]}" -Atc \
   "SELECT extversion FROM pg_extension WHERE extname = 'vector'")
-[[ "${vector_version}" == '0.8.7' ]] || \
+[[ "${vector_version}" == '1.0.0' ]] || \
   fail "unexpected pgvector extension version: ${vector_version}"
 vector_distance=$("${PRIMARY_PSQL[@]}" -Atc \
   "SELECT ('[1,2,3]'::vector <-> '[1,2,4]'::vector)::int")

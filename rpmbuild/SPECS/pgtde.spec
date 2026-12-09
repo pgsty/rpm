@@ -119,6 +119,7 @@ and pg_gather. pg_tde is intentionally part of the main %{name} package.
 %prep
 (cd %{_sourcedir} && sha256sum --check %{SOURCE12})
 %setup -q -n %{kernel_srcdir}
+sed -i 's/"PostgreSQL \$PG_VERSION on /"PostgreSQL %{pgversion} (Percona Server for PostgreSQL %{pgversion}.%{perconarelease}) on /' configure configure.ac
 %{__tar} -xzf %{SOURCE1}
 %{__mv} percona-pg_tde%{pgmajorversion}-%{pgtdeversion} .pg_tde-src
 %{__tar} -xzf %{SOURCE3}
@@ -434,6 +435,9 @@ getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/
 %changelog
 * Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - %{pgversion}-%{pkgrevision}PGSTY
 - Build the bundled vector extension from pgvector 1.0.0.
+
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - %{pgversion}-2PGSTY
+- Use the Percona Server release in the PostgreSQL version banner.
 
 * Mon Nov 23 2026 Ruohang Feng <rh@vonng.com> - 19.0-1PGSTY
 - Package Percona Server 19.0.1 with pg_tde 2.3.0 and its frontend tools

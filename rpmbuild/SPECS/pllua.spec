@@ -1,5 +1,5 @@
-%if 0%{?pgmajorversion} > 18
-%{error:PostgreSQL 19 is not enabled for this recipe; see the PG19 audit record}
+%if 0%{?pgmajorversion} > 19
+%{error:unsupported PostgreSQL major version}
 %endif
 
 %global sname pllua
@@ -25,10 +25,16 @@ Source0:	%{sname}-%{version}.tar.gz
 %if 0%{?pgmajorversion} >= 18
 Patch0:		pllua-2.0.12.patch
 %endif
+%if 0%{?pgmajorversion} == 19
+# From postgresql-pllua 2.0.12-9 in the PGDG Debian repository.
+Patch1:		pllua-2.0.12-trigger-spi.patch
+Patch2:		pllua-2.0.12-pg19.patch
+%global pg19_make_args enable_rpath=no LLVM_BINPATH=%{_bindir}
+%endif
 URL:		https://github.com/%{sname}/%{sname}
 
 BuildRequires:	postgresql%{pgmajorversion}-devel
-BuildRequires:	lua-devel
+BuildRequires:	lua lua-devel
 %if %llvm
 BuildRequires:	llvm-devel >= 19.0
 BuildRequires:	clang-devel >= 19.0
@@ -54,22 +60,26 @@ This package includes development libraries for PL/Lua.
 %if 0%{?pgmajorversion} >= 18
 %patch -P 0 -p1
 %endif
+%if 0%{?pgmajorversion} == 19
+patch -p1 --fuzz=0 < %{PATCH1}
+patch -p1 --fuzz=0 < %{PATCH2}
+%endif
 
 %build
 export LUA_INCDIR="%{_includedir}"
 LUALIB="-L%{libdir} -l lua" LUAC="%{_bindir}/luac" LUA="%{_bindir}/lua" \
-	PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} USE_PGXS=1 %{?_smp_mflags}
+	PATH=%{pginstdir}/bin:$PATH %{__make} %{?pg19_make_args} %{with_llvm_arg} USE_PGXS=1 %{?_smp_mflags}
 LUALIB="-L%{libdir} -l lua" LUAC="%{_bindir}/luac" LUA="%{_bindir}/lua" \
-	PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} -C hstore USE_PGXS=1 %{?_smp_mflags}
+	PATH=%{pginstdir}/bin:$PATH %{__make} %{?pg19_make_args} %{with_llvm_arg} -C hstore USE_PGXS=1 %{?_smp_mflags}
 
 %install
 %{__rm} -rf %{buildroot}
 export LUA_INCDIR="%{_includedir}"
 LUALIB="-L%{libdir} -l lua" LUAC="%{_bindir}/luac" LUA="%{_bindir}/lua" \
-	PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} USE_PGXS=1 %{?_smp_mflags} \
+	PATH=%{pginstdir}/bin:$PATH %{__make} %{?pg19_make_args} %{with_llvm_arg} USE_PGXS=1 %{?_smp_mflags} \
 	install DESTDIR=%{buildroot}
 LUALIB="-L%{libdir} -l lua" LUAC="%{_bindir}/luac" LUA="%{_bindir}/lua" \
-	PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} -C hstore USE_PGXS=1 %{?_smp_mflags} \
+	PATH=%{pginstdir}/bin:$PATH %{__make} %{?pg19_make_args} %{with_llvm_arg} -C hstore USE_PGXS=1 %{?_smp_mflags} \
 	install DESTDIR=%{buildroot}
 %{__mkdir} -p %{buildroot}%{pginstdir}/doc/extension/
 %{__cp} README.md %{buildroot}%{pginstdir}/doc/extension/README-%{sname}.md
@@ -103,6 +113,9 @@ LUALIB="-L%{libdir} -l lua" LUAC="%{_bindir}/luac" LUA="%{_bindir}/lua" \
 %{pginstdir}/include/server/extension/%{sname}/*
 
 %changelog
+* Tue Dec 08 2026 Ruohang Feng <rh@vonng.com> - 2.0.12-1PGSTY
+- Backport PostgreSQL 19 and trigger transition table support for the PG19 build.
+
 * Fri Sep 04 2026 Vonng <rh@vonng.com> - 2.0.12-1PGSTY
 - Align LLVM dependencies and the PGXS enablement toggle with pgrpms
 - Merge extension bitcode into the main package and retire the llvmjit subpackage

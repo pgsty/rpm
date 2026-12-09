@@ -18,10 +18,23 @@
 %global pgauditversion 18.0
 %global pgstatmonitorversion 2.4.0
 %endif
-%global pgvectorversion 0.8.7
+# EL8 still ships the 18.6 kernel and its original contrib inputs.
+%if 0%{?rhel} == 8 && 0%{?pgmajorversion} == 18
+%global pgversion 18.6
+%global kernel_srcdir percona-postgresql-%{pgversion}
+%global statmonitor_srcdir pg_stat_monitor-%{pgstatmonitorversion}
+%global wal2jsonversion 2.6
+%global setuserversion 4.2.0
+%global pkgrevision 2
+%else
+%global kernel_srcdir percona-postgresql-%{pgversion}.%{perconarelease}
+%global statmonitor_srcdir percona-pg_stat_monitor-%{pgstatmonitorversion}
 %global wal2jsonversion 2.7
-%global pgrepackversion 1.5.3
 %global setuserversion 4.3.0
+%global pkgrevision 3
+%endif
+%global pgvectorversion 1.0.0
+%global pgrepackversion 1.5.3
 %global pggatherversion 33
 %global pgbaseinstdir /usr/pgtde-%{pgmajorversion}
 %if 0%{?rhel} == 9
@@ -36,23 +49,23 @@
 
 Name:           %{sname}-%{pgmajorversion}
 Version:        %{pgversion}
-Release:        1PGSTY%{?dist}
+Release:        %{pkgrevision}PGSTY%{?dist}
 Summary:        Percona PostgreSQL kernel with transparent data encryption
 License:        PostgreSQL AND GPL-2.0-or-later AND GPL-3.0-only AND BSD-3-Clause AND (Apache-2.0 OR BSD-3-Clause)
 URL:            https://www.percona.com/postgresql/software/postgresql-distribution
-Source0:        percona-postgresql-%{pgversion}.%{perconarelease}.tar.gz
+Source0:        %{kernel_srcdir}.tar.gz
 Source1:        percona-pg_tde%{pgmajorversion}-%{pgtdeversion}.tar.gz
 Source2:        pgtde-pg-config
 Source3:        percona-postgis-%{postgisversion}.tar.gz
-Source4:        percona-pgvector_%{pgmajorversion}-%{pgvectorversion}.tar.gz
+Source4:        pgvector-%{pgvectorversion}.tar.gz
 Source5:        percona-wal2json-%{wal2jsonversion}.tar.gz
 Source6:        percona-pg_repack-%{pgrepackversion}.tar.gz
 Source7:        percona-pgaudit-%{pgauditversion}.tar.gz
 Source8:        percona-pgaudit%{pgmajorversion}_set_user-%{setuserversion}.tar.gz
-Source9:        percona-pg_stat_monitor-%{pgstatmonitorversion}.tar.gz
+Source9:        %{statmonitor_srcdir}.tar.gz
 Source10:       percona-pg_gather-%{pggatherversion}.tar.gz
 Source11:       pgtde-sfcgal-config
-Source12:       pgtde-%{pgversion}.sources.sha256
+Source12:       pgtde-%{pgversion}-vector-1.0.0.sources.sha256
 %if 0%{?pgmajorversion} == 19
 Source13:       percona-address-standardizer19-%{postgisversion}.tar.gz
 Source14:       percona-postgis-tiger-geocoder19-%{tigerversion}.tar.gz
@@ -105,13 +118,13 @@ and pg_gather. pg_tde is intentionally part of the main %{name} package.
 
 %prep
 (cd %{_sourcedir} && sha256sum --check %{SOURCE12})
-%setup -q -n percona-postgresql-%{pgversion}.%{perconarelease}
+%setup -q -n %{kernel_srcdir}
 %{__tar} -xzf %{SOURCE1}
 %{__mv} percona-pg_tde%{pgmajorversion}-%{pgtdeversion} .pg_tde-src
 %{__tar} -xzf %{SOURCE3}
 %{__mv} percona-postgis-%{postgisversion} .postgis-src
 %{__tar} -xzf %{SOURCE4}
-%{__mv} percona-pgvector_%{pgmajorversion}-%{pgvectorversion} .pgvector-src
+%{__mv} pgvector-%{pgvectorversion} .pgvector-src
 %{__tar} -xzf %{SOURCE5}
 %{__mv} percona-wal2json-%{wal2jsonversion} .wal2json-src
 %{__tar} -xzf %{SOURCE6}
@@ -124,7 +137,7 @@ patch -p1 --fuzz=0 < %{PATCH2}
 %{__tar} -xzf %{SOURCE8}
 %{__mv} percona-pgaudit%{pgmajorversion}_set_user-%{setuserversion} .set_user-src
 %{__tar} -xzf %{SOURCE9}
-%{__mv} percona-pg_stat_monitor-%{pgstatmonitorversion} .pg_stat_monitor-src
+%{__mv} %{statmonitor_srcdir} .pg_stat_monitor-src
 %{__tar} -xzf %{SOURCE10}
 %{__mv} percona-pg_gather-%{pggatherversion} .pg_gather-src
 %if 0%{?pgmajorversion} == 19
@@ -419,6 +432,9 @@ getent group postgres >/dev/null 2>&1 || groupadd -g 26 -r postgres >/dev/null 2
 getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/pgsql -s /bin/bash -c "PostgreSQL Server" -u 26 postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/pgsql -s /bin/bash -c "PostgreSQL Server" postgres >/dev/null 2>&1 || :
 
 %changelog
+* Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - %{pgversion}-%{pkgrevision}PGSTY
+- Build the bundled vector extension from pgvector 1.0.0.
+
 * Mon Nov 23 2026 Ruohang Feng <rh@vonng.com> - 19.0-1PGSTY
 - Package Percona Server 19.0.1 with pg_tde 2.3.0 and its frontend tools
 - Bundle PostGIS 3.7.0 and the standalone address standardizer and TIGER geocoder

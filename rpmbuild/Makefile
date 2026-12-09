@@ -1425,7 +1425,7 @@ ivorysql-all: ivorysql-18 ivorysql-contrib ivorysql-19
 pgtde: pgtde-18
 pgtde-18 pgtde-19:
 	version=$$(rpmspec -q --srpm --qf '%{VERSION}' --define "pgmajorversion $(@:pgtde-%=%)" SPECS/pgtde.spec) && \
-		cp "SPECS/manifests/pgtde-$$version.sources.sha256" SOURCES/
+		cp "SPECS/manifests/pgtde-$$version-vector-1.0.0.sources.sha256" SOURCES/
 	QA_RPATHS=3 ./build pgtde $(@:pgtde-%=%)
 
 agensgraph:

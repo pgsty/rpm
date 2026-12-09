@@ -61,6 +61,7 @@ doc/
 !doc/
 doc/*
 !doc/neon.md
+!doc/kernel-version-matrix.md
 !doc/pg_duckdb.md
 !doc/pg_mooncake.md
 !doc/vchord-suite.md

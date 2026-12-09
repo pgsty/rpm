@@ -1447,6 +1447,8 @@ polardb:
 pgedge: pgedge-18
 pgedge-18:
 	QA_RPATHS=3 ./build pgedge 18
+pgedge-19:
+	QA_RPATHS=3 ./build pgedge 19
 pgedge-17:
 	QA_RPATHS=3 ./build pgedge 17
 pgedge-16:
@@ -1538,7 +1540,7 @@ rm-srpm:
 	db2fce spat pgl_ddl_deploy wal2mongo pglogical_ticker logical_ddl pg_failover_slots db_migrator libpgfeutils \
 	libpgfeutils-install pgactive pgclone pgmqtt decoder_raw mimeo pg_bulkload postgresbson neon pdu \
 	pgdog pgdog-install pg_adhoc pg_filedump ivorysql ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19 ivorysql-contrib ivorysql-all agensgraph zlog polarstore polardb \
-	pgtde pgtde-18 pgtde-19 pgedge pgedge-15 pgedge-16 pgedge-17 pgedge-18 antlr4 babelfish babelfish-17 babelfish-18 babelfish-19 orioledb \
+	pgtde pgtde-18 pgtde-19 pgedge pgedge-15 pgedge-16 pgedge-17 pgedge-18 pgedge-19 antlr4 babelfish babelfish-17 babelfish-18 babelfish-19 orioledb \
 	orioledb-16 orioledb-17 orioledb-18 orioledb-all cloudberry cloudberry-backup cloudberry-pxf \
 	ls-rpm ls-srpm rm-rpm rm-srpm
 

@@ -1,21 +1,17 @@
 %global sname pgedge
 %{!?pgmajorversion:%global pgmajorversion 18}
-%if 0%{?pgmajorversion} == 18
+%if 0%{?pgmajorversion} == 19
+%global pgversion 19.0
+%elif 0%{?pgmajorversion} == 18
 %global pgversion 18.7
-%else
-%if 0%{?pgmajorversion} == 17
+%elif 0%{?pgmajorversion} == 17
 %global pgversion 17.12
-%else
-%if 0%{?pgmajorversion} == 16
+%elif 0%{?pgmajorversion} == 16
 %global pgversion 16.16
-%else
-%if 0%{?pgmajorversion} == 15
+%elif 0%{?pgmajorversion} == 15
 %global pgversion 15.20
 %else
-%{error:pgedge supports pgmajorversion 15, 16, 17, or 18}
-%endif
-%endif
-%endif
+%{error:pgedge supports pgmajorversion 15 through 19}
 %endif
 %global spockversion 5.0.15
 %global lolorversion 1.2.3
@@ -30,7 +26,9 @@
 
 Name:           %{sname}-%{pgmajorversion}
 Version:        %{pgversion}
-%if 0%{?pgmajorversion} == 17
+%if 0%{?pgmajorversion} == 19
+Release:        1PGSTY%{?dist}
+%elif 0%{?pgmajorversion} == 17
 Release:        3PGSTY%{?dist}
 %else
 Release:        2PGSTY%{?dist}
@@ -83,6 +81,9 @@ libraries, headers, and extension payload under %{pgbaseinstdir}.
 
 %prep
 %setup -q -n postgresql-%{pgversion}
+%if 0%{?pgmajorversion} == 19
+sed -i 's/"PostgreSQL \$PG_VERSION on /"PostgreSQL $PG_VERSION (pgEdge %{spockversion}) on /' configure configure.ac
+%endif
 %if 0%{?rhel} >= 10
 patch -p1 --fuzz=0 < %{PATCH1}
 %endif
@@ -145,7 +146,9 @@ export CFLAGS
 --libdir=%{pgbaseinstdir}/lib \
 --docdir=%{pgbaseinstdir}/doc \
 --htmldir=%{pgbaseinstdir}/doc/html \
+%if 0%{?pgmajorversion} < 19
 --with-extra-version=" (pgEdge %{spockversion})" \
+%endif
 --with-system-tzdata=/usr/share/zoneinfo \
 --with-lz4 \
 --with-zstd \
@@ -276,6 +279,11 @@ getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/
 /sbin/ldconfig
 
 %changelog
+%if 0%{?pgmajorversion} == 19
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 19.0-1PGSTY
+- Add PostgreSQL 19.0 with Spock 5.0.15, LOLOR 1.2.3 and Snowflake 2.6.1.
+
+%endif
 * Sat Nov 28 2026 Ruohang Feng <rh@vonng.com> - 17.12-3PGSTY
 - Replace the legacy PG17 split packages with the bundled extensions.
 

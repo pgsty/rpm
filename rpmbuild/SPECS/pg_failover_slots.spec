@@ -1,5 +1,5 @@
-%if 0%{?pgmajorversion} > 18
-%{error:PostgreSQL 19 is not enabled for this recipe; see the PG19 audit record}
+%if 0%{?pgmajorversion} > 19
+%{error:unsupported PostgreSQL major version}
 %endif
 
 %global pname pg_failover_slots
@@ -29,6 +29,11 @@ Summary:	PG Failover Slots extension
 License:	PostgreSQL
 URL:		https://github.com/EnterpriseDB/pg_failover_slots
 Source0:	pg_failover_slots-%{version}.tar.gz
+%if 0%{?pgmajorversion} == 19
+# Upstream PR 68, also shipped by Debian in pg-failover-slots 1.2.1-3.
+Patch0:		pg_failover_slots-1.2.1-pg19.patch
+%global pg19_make_args enable_rpath=no
+%endif
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 %if %llvm
@@ -56,13 +61,16 @@ PostgreSQL 11 or higher is required.
 
 %prep
 %setup -q -n %{sname}-%{version}
+%if 0%{?pgmajorversion} == 19
+patch -p1 --fuzz=0 < %{PATCH0}
+%endif
 
 %build
-PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags}
+PATH=%{pginstdir}/bin:$PATH %{__make} %{?pg19_make_args} %{with_llvm_arg} %{?_smp_mflags}
 
 %install
 %{__rm} -rf %{buildroot}
-PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} install DESTDIR=%{buildroot}
+PATH=%{pginstdir}/bin:$PATH %{__make} %{?pg19_make_args} %{with_llvm_arg} %{?_smp_mflags} install DESTDIR=%{buildroot}
 
 %files
 %doc README.md
@@ -75,6 +83,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} install D
 %endif
 
 %changelog
+* Tue Dec 08 2026 Ruohang Feng <rh@vonng.com> - 1.2.1-2PGSTY
+- Backport the PostgreSQL 19 slot API changes for the PG19 build.
+
 * Sat Nov 21 2026 Ruohang Feng <rh@vonng.com> - 1.2.1-2PGSTY
 - Keep PostgreSQL 19 disabled after regression review; omit the unaccepted patch.
 

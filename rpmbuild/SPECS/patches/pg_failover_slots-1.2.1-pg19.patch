@@ -1,0 +1,92 @@
+From 4d61f4eb3c42b47f1669278b5b9c6f809b1ddebc Mon Sep 17 00:00:00 2001
+From: Devrim Gunduz <devrim@gunduz.org>
+Date: Wed, 8 Jul 2026 11:05:26 +0300
+Subject: [PATCH] pg_failover_slots PostgreSQL 19 compatibility fixes
+
+PostgreSQL 19 introduced three backend API changes that broke the build:
+
+1. catalog/pg_database.h now publicly declares
+   `get_database_oid(const char *dbname, bool missing_ok)`.
+   pg_failover_slots defines its own static helper of the same name
+   (with a different, one-argument signature) because historically
+   get_database_oid() lived in dbcommands.c and required a live
+   database connection. The two declarations now collide
+   ("static declaration ... follows non-static declaration" /
+   "conflicting types for 'get_database_oid'").
+
+   Fix: rename the extension's private helper to
+   `pgfs_get_database_oid()` so it can no longer clash with core.
+   This is a pure rename with no behavior change, and is safe on all
+   supported PostgreSQL versions (no #if needed).
+
+2. `ReplicationSlotCreate()` gained a new `bool repack` parameter,
+   inserted between `two_phase` and `failover`, making it a 7-argument
+   function on PG 19 (previously 6 on PG >= 17):
+
+     extern void ReplicationSlotCreate(const char *name, bool db_specific,
+                                        ReplicationSlotPersistency persistency,
+                                        bool two_phase, bool repack,
+                                        bool failover, bool synced);
+
+   Fix: add a new `#if PG_VERSION_NUM >= 190000` check that passes
+   `false` for `repack`
+
+3. `ReplicationSlot.active_pid` (an int, 0 = inactive) was replaced by
+   `ReplicationSlot.active_proc` (a `ProcNumber`, `INVALID_PROC_NUMBER`
+   = inactive) as part of the process-number refactor.
+
+   Fix: branch on `PG_VERSION_NUM >= 190000` and compare
+   `s->active_proc != INVALID_PROC_NUMBER` on PG 19+, keeping the old
+   `s->active_pid != 0` check for earlier versions.
+
+Coded by Claude, tested by me.
+---
+ pg_failover_slots.c | 13 ++++++++++---
+ 1 file changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/pg_failover_slots.c b/pg_failover_slots.c
+index 98b6269..373a749 100644
+--- a/pg_failover_slots.c
++++ b/pg_failover_slots.c
+@@ -390,7 +390,7 @@ remote_get_physical_slot_lsn(PGconn *conn, const char *slot_name)
+  * without db connection.
+  */
+ static Oid
+-get_database_oid(const char *dbname)
++pgfs_get_database_oid(const char *dbname)
+ {
+ 	HeapTuple tuple;
+ 	Relation relation;
+@@ -770,7 +770,10 @@ synchronize_one_slot(RemoteSlot *remote_slot)
+ 		 * We have to create the slot to reserve its name and resources, but
+ 		 * don't want it to persist if we fail.
+ 		 */
+-#if PG_VERSION_NUM >= 170000
++#if PG_VERSION_NUM >= 190000
++		ReplicationSlotCreate(remote_slot->name, true, RS_EPHEMERAL,
++							  remote_slot->two_phase, false, false, false);
++#elif PG_VERSION_NUM >= 170000
+ 		ReplicationSlotCreate(remote_slot->name, true, RS_EPHEMERAL,
+ 							  remote_slot->two_phase, false, false);
+ #elif PG_VERSION_NUM >= 140000
+@@ -782,7 +785,7 @@ synchronize_one_slot(RemoteSlot *remote_slot)
+ 		slot = MyReplicationSlot;
+ 
+ 		SpinLockAcquire(&slot->mutex);
+-		slot->data.database = get_database_oid(remote_slot->database);
++		slot->data.database = pgfs_get_database_oid(remote_slot->database);
+ 		strlcpy(NameStr(slot->data.plugin), remote_slot->plugin, NAMEDATALEN);
+ 		SpinLockRelease(&slot->mutex);
+ 
+@@ -950,7 +953,11 @@ synchronize_failover_slots(long sleep_time)
+ 			bool active;
+ 			bool found = false;
+ 
++#if PG_VERSION_NUM >= 190000
++			active = (s->active_proc != INVALID_PROC_NUMBER);
++#else
+ 			active = (s->active_pid != 0);
++#endif
+ 
+ 			/* Only check inactive slots. */
+ 			if (!s->in_use || active)

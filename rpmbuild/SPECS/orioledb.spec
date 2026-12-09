@@ -25,7 +25,7 @@
 
 Name:		%{sname}-%{pgmajorversion}
 Version:	1.10.3
-Release:	1PGSTY%{?dist}
+Release:	2PGSTY%{?dist}
 Summary:	OrioleDB PostgreSQL kernel with bundled storage engine extension
 License:	PostgreSQL AND Apache-2.0
 URL:		https://github.com/orioledb/orioledb
@@ -79,7 +79,7 @@ CFLAGS=`echo $CFLAGS|xargs -n 1|grep -v ffast-math|xargs -n 100`
 LDFLAGS="$LDFLAGS -Wl,--as-needed"; export LDFLAGS
 export CFLAGS
 
-./configure --enable-rpath \
+ORIOLEDB_VERSION=%{version} ./configure --enable-rpath \
 --prefix=%{pgbaseinstdir} \
 --includedir=%{pgbaseinstdir}/include \
 --mandir=%{pgbaseinstdir}/share/man \
@@ -88,7 +88,6 @@ export CFLAGS
 --docdir=%{pgbaseinstdir}/doc \
 --htmldir=%{pgbaseinstdir}/doc/html \
 --with-system-tzdata=/usr/share/zoneinfo \
---with-extra-version=" (OrioleDB %{version})" \
 --with-lz4 \
 --with-zstd \
 --with-uuid=e2fs \
@@ -139,6 +138,9 @@ getent group postgres >/dev/null 2>&1 || groupadd -g 26 -r postgres >/dev/null 2
 getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/pgsql -s /bin/bash -c "PostgreSQL Server" -u 26 postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/pgsql -s /bin/bash -c "PostgreSQL Server" postgres >/dev/null 2>&1 || :
 
 %changelog
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 1.10.3-2PGSTY
+- Identify the kernel once in the PostgreSQL version banner.
+
 * Mon Nov 09 2026 Vonng <rh@vonng.com> - 1.10.3-1PGSTY
 - Update to OrioleDB 1.10.3, fixing skipped ON CONFLICT updates after foreign key locks.
 - Retain SQL version 1.10 and PostgreSQL 18/17/16 patchsets 4/23/50.

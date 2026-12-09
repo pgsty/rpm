@@ -5,12 +5,12 @@
 %global rust_toolchain 1.100.0
 %global pgrx_version 0.20.1
 
-%if 0%{?pgmajorversion} < 15 || 0%{?pgmajorversion} > 18
-%{error:pg_search requires PostgreSQL 15 through 18}
+%if 0%{?pgmajorversion} < 15 || 0%{?pgmajorversion} > 19
+%{error:pg_search requires PostgreSQL 15 through 19}
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	0.27.1
+Version:	0.28.0
 Release:	1PGSTY%{?dist}
 Summary:	Full text search over SQL tables using the BM25 algorithm
 License:	AGPL-3.0-or-later
@@ -19,7 +19,7 @@ Source0:	pg_search-%{version}.tar.gz
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:	cargo clang curl git rust rustfmt openssl-devel openblas-devel libicu-devel pkgconfig
-Requires:	postgresql%{pgmajorversion}-server pgvector_%{pgmajorversion}
+Requires:	postgresql%{pgmajorversion}-server
 
 %description
 pg_search is a PostgreSQL extension that enables full text search over SQL tables using the BM25 algorithm,
@@ -48,12 +48,13 @@ cargo pgrx init --pg%{pgmajorversion}=%{pginstdir}/bin/pg_config --no-run
 LOCK_BEFORE=$(sha256sum Cargo.lock | awk '{print $1}')
 CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
 
-# Lindera 6.2.0 uses dictionary format 2. Fetch its pinned assets with curl,
+# Lindera 7.2.0 uses dictionary format 3. Fetch its pinned assets with curl,
 # which honors the builder's proxy settings, before Cargo's offline build.
+export LINDERA_BUILD_DICTIONARY_FROM_SOURCE=1
 export LINDERA_BUILD_DICTIONARY_CACHE_DIR="${LINDERA_BUILD_DICTIONARY_CACHE_DIR:-$HOME/.cache/pg_search/lindera}"
 mkdir -p "$LINDERA_BUILD_DICTIONARY_CACHE_DIR"
 export LINDERA_BUILD_DICTIONARY_CACHE_DIR="$(cd "$LINDERA_BUILD_DICTIONARY_CACHE_DIR" && pwd)"
-DICTIONARY_DIR="$LINDERA_BUILD_DICTIONARY_CACHE_DIR/6.2.0-fmt2"
+DICTIONARY_DIR="$LINDERA_BUILD_DICTIONARY_CACHE_DIR/7.2.0-fmt3"
 mkdir -p "$DICTIONARY_DIR"
 fetch_dictionary() {
     archive="$DICTIONARY_DIR/$1"
@@ -63,7 +64,7 @@ fetch_dictionary() {
     fi
     temporary=$(mktemp "$archive.XXXXXX")
     if ! curl --fail --location --retry 5 --connect-timeout 20 --max-time 600 \
-        --output "$temporary" "https://lindera.dev/$1" || \
+        --output "$temporary" "${3:-https://lindera.dev/$1}" || \
         ! printf '%s  %s\n' "$digest" "$temporary" | sha256sum -c -; then
         rm -f "$temporary"
         return 1
@@ -71,8 +72,9 @@ fetch_dictionary() {
     mv "$temporary" "$archive"
 }
 fetch_dictionary mecab-ipadic-2.7.0-20250920.tar.gz a7ba9f645ffe7094e56ae1c4a81d100df8fbb1e28bbe1792622e9728e162db3d
-fetch_dictionary mecab-ko-dic-2.1.1-20180720.tar.gz 702ced21c6167e9d9aebc674ab5ee54af58d4443975f2940d37d0567c020591a
-fetch_dictionary CC-CEDICT-MeCab-0.1.0-20200409.tar.gz ed3cf9e3ec8a80647f0ec783dc09dad43b8ccad2e994f5eab6ff13a41d0916c8
+fetch_dictionary mecab-ko-dic-2.1.1-20180720.tar.gz fd62d3d6d8fa85145528065fabad4d7cb20f6b2201e71be4081a4e9701a5b330 \
+    https://bitbucket.org/eunjeon/mecab-ko-dic/downloads/mecab-ko-dic-2.1.1-20180720.tar.gz
+fetch_dictionary CC-CEDICT-MeCab-0.1.0-20261021.tar.gz 82ba796fc97b66cae97957855a583fded076f9cdbe0ad0c997f8293fe1bd7a7f
 
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
 export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,--no-gc-sections"
@@ -103,6 +105,9 @@ cp -a $TARGET_DIR/release/%{pname}-pg%{pgmajorversion}/usr/pgsql-%{pgmajorversio
 %exclude /usr/lib/.build-id/*
 
 %changelog
+* Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - 0.28.0-1PGSTY
+- Update to 0.28.0, enable PostgreSQL 19 and drop the pgvector requirement.
+
 * Wed Nov 25 2026 Ruohang Feng <rh@vonng.com> - 0.27.1-1PGSTY
 - Update to upstream 0.27.1.
 

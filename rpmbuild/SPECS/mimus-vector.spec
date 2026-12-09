@@ -5,12 +5,12 @@
 %global __requires_exclude ^(libpq|pg_documentdb[a-z_]*|libpgtypes|libecpg(_compat)?)\.so.*$
 
 Name:           mimus-19-%{component}
-Version:        0.8.7
+Version:        1.0.0
 Release:        1PGSTY%{?dist}
 Summary:        Vector types and HNSW and IVFFlat indexes for Mimus 19
 License:        PostgreSQL
 URL:            https://github.com/pgvector/pgvector
-Source0:        pgvector-0.8.7.tar.gz
+Source0:        pgvector-%{version}.tar.gz
 Source90:       mimus-extension.sh
 Source91:       mimus-19.sources.lock
 ExclusiveArch:  x86_64 aarch64
@@ -38,5 +38,8 @@ test -s "%{buildroot}$(/usr/mimus-19/bin/pg_config --pkglibdir)/vector.so"
 /usr/mimus-19
 
 %changelog
+* Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - 1.0.0-1PGSTY
+- Update pgvector to 1.0.0 for the Mimus 19 ABI.
+
 * Sun Dec 06 2026 Ruohang Feng <rh@vonng.com> - 0.8.7-1PGSTY
 - Build vector from pinned sources against the Mimus SDK.

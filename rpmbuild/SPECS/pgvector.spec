@@ -12,7 +12,7 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	0.8.7
+Version:	1.0.0
 Release:	1PGSTY%{?dist}
 Summary:	Open-source vector similarity search for Postgres
 License:	PostgreSQL
@@ -66,6 +66,9 @@ USE_PGXS=1 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags
 %endif
 
 %changelog
+* Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - 1.0.0-1PGSTY
+- Update to upstream 1.0.0.
+
 * Fri Oct 02 2026 Ruohang Feng <rh@vonng.com> - 0.8.7-1PGSTY
 - Update to 0.8.7.
 

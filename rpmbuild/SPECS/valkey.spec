@@ -1,11 +1,11 @@
-%global source0_sha256 fec5d34ac6f5c7f35cddcaae368734d8a789f1af2f7c29853e790f093d848d71
+%global source0_sha256 3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8
 %global valkey_modules_abi 1
 %global valkey_modules_dir %{_libdir}/valkey/modules
 
 %bcond_without tests
 
 Name:           valkey
-Version:        9.2.1
+Version:        9.2.2
 Release:        1PGSTY%{?dist}
 Summary:        A persistent key-value database
 License:        BSD-3-Clause AND BSD-2-Clause AND MIT AND BSL-1.0 AND Apache-2.0
@@ -288,6 +288,9 @@ exit 0
 %{_rpmmacrodir}/macros.valkey
 
 %changelog
+* Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - 9.2.2-1PGSTY
+- Update to upstream security release 9.2.2.
+
 * Fri Nov 27 2026 Ruohang Feng <rh@vonng.com> - 9.2.1-1PGSTY
 - Update to upstream 9.2.1.
 

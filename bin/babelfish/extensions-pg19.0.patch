@@ -1,0 +1,22 @@
+Subject: Adapt Babelfish bulk import to the PostgreSQL 19.0 executor API
+
+Source: babelfish-for-postgresql/babelfish_extensions BABEL_7_X_DEV
+Base: a6e79da1b28c72e4801abbc9b58f946c10fcb6f9
+Result tree: 1950a50f3abb657991462ae8b73ef7b978423f0d
+
+PostgreSQL removed the fifth CheckValidResultRel argument when it
+reverted FOR PORTION OF. Bulk INSERT formerly passed NULL there.
+
+diff --git a/contrib/babelfishpg_tsql/src/pltsql_bulkcopy.c b/contrib/babelfishpg_tsql/src/pltsql_bulkcopy.c
+index c75f9b2491bc5281b7900b1c5feb2a7eeb94dbd1..4cee9b4b4f32480466dbec008c9c32e311dc2a16 100644
+--- a/contrib/babelfishpg_tsql/src/pltsql_bulkcopy.c
++++ b/contrib/babelfishpg_tsql/src/pltsql_bulkcopy.c
+@@ -1019,7 +1019,7 @@ BeginBulkCopy(Relation rel,
+ 	ExecInitResultRelation(cstate->estate, cstate->resultRelInfo, 1);
+ 
+ 	/* Verify the named relation is a valid target for INSERT. */
+-	CheckValidResultRel(cstate->resultRelInfo, CMD_INSERT, ONCONFLICT_NONE, NIL, NULL);
++	CheckValidResultRel(cstate->resultRelInfo, CMD_INSERT, ONCONFLICT_NONE, NIL);
+ 
+ 	CopyMultiInsertInfoInit(&cstate->multiInsertInfo, cstate->resultRelInfo, cstate,
+ 							cstate->estate, cstate->mycid, ti_options);

@@ -3,11 +3,17 @@
 %if 0%{?pgmajorversion} == 18
 %{!?pgversion:%global pgversion 18.6}
 %{!?bbfversion:%global bbfversion 6.2.0}
-%global bbf_release 2
-%else
+%global bbf_release 3
+%elif 0%{?pgmajorversion} == 19
+%{!?pgversion:%global pgversion 19.0}
+%{!?bbfversion:%global bbfversion 7.0.0~alpha1}
+%global bbf_release 1
+%elif 0%{?pgmajorversion} == 17
 %{!?pgversion:%global pgversion 17.11}
 %{!?bbfversion:%global bbfversion 5.7.0}
-%global bbf_release 1
+%global bbf_release 2
+%else
+%{error:babelfish supports pgmajorversion 17, 18 or 19}
 %endif
 %global sourceversion %{pgversion}-%{bbfversion}
 %global pginstdir /usr/babelfish-%{pgmajorversion}
@@ -63,6 +69,9 @@ and Babelfish extensions under %{pginstdir}.
 rm -rf buildsrc
 mkdir -p buildsrc/contrib
 cp -a postgresql_modified_for_babelfish/. buildsrc/
+# Older source bundles rewrote the product name before packaging.
+display_version=$(printf '%s' '%{bbfversion}' | tr '~' '-')
+sed -E -i 's/(Babelfish|PostgreSQL) \$PG_VERSION on /PostgreSQL $PG_VERSION (Babelfish '"$display_version"') on /' buildsrc/configure buildsrc/configure.ac
 for ext in babelfishpg_money babelfishpg_common babelfishpg_tsql babelfishpg_tds; do
   cp -a babelfish_extensions/contrib/$ext buildsrc/contrib/
 done
@@ -122,6 +131,8 @@ export CFLAGS CXXFLAGS CPPFLAGS
 --enable-nls \
 --enable-dtrace
 
+display_version=$(printf '%s' '%{bbfversion}' | tr '~' '-')
+grep -Fq "#define PG_VERSION_STR \"PostgreSQL %{pgversion} (Babelfish $display_version) on " src/include/pg_config.h
 cd src/backend
 MAKELEVEL=0 %{__make} submake-generated-headers
 cd ../..
@@ -275,6 +286,12 @@ getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/
 /sbin/ldconfig
 
 %changelog
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - %{version}-%{bbf_release}PGSTY
+- Report the PostgreSQL base and Babelfish version in the SQL banner
+%if 0%{?pgmajorversion} == 19
+- Package the downstream Babelfish 7 alpha port on PostgreSQL 19.0
+%endif
+
 %if 0%{?pgmajorversion} == 18
 * Sat Nov 28 2026 Ruohang Feng <rh@vonng.com> - 6.2.0-2PGSTY
 - Backport upstream #5091 so TDS accepts the default PG18 TLS groups and cipher suites

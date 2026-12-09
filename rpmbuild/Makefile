@@ -574,7 +574,9 @@ pgsqlmock:
 pllua:
 	./build pllua 15 16 17 18 19
 
-# plprofiler
+plprofiler: # PGDG supplies PG15-18
+	./build plprofiler 19
+
 # plsh
 # pljava
 # plr
@@ -1512,7 +1514,7 @@ rm-srpm:
 	pg_sorted_heap age onesparse pggraph pgcontext pgzint pgrdf pgwasm pgmq pgmb ulak fsm_core rum pg_ai_query \
 	pg_monetdb pg_ilib pg_igraph pg_ttl_index pg_graphql pg_jsonschema jsonschema pg_mentat pg_turbovec jsquery index_advisor \
 	pg_plan_filter pg_variables imgsmlr pg_ivm pg_incremental pg_trickle pg_local_cache pg_durable pgs3 provsql fbsql \
-	pg_cardano inchi rdkit pg_tle plv8 plruby pljs plx plprql plpgsql_check pg_mockable pgsqlmock pllua \
+	pg_cardano inchi rdkit pg_tle plv8 plruby pljs plx plprql plpgsql_check pg_mockable pgsqlmock pllua plprofiler \
 	pg_prefix pg_semver pg_text_semver pgunit pgpdf pglite_fusion md5hash asn1oid \
 	pg_roaringbitmap pgfaceting pgsphere pg_country pg_xenophile pg_currency pgcollection \
 	numeral pg_rational pgmp pguint pg_uint128 hashtypes pg_uri pg_emailaddr pg_acl pg_duration \

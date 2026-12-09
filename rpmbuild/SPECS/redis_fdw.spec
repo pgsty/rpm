@@ -1,7 +1,6 @@
 %global pname redis_fdw
 %global sname redis_fdw
 %global pginstdir /usr/pgsql-%{pgmajorversion}
-%global snapshot_commit ff37a7c82f3f10d5478e56082733f2af87e69380
 
 %ifarch ppc64 ppc64le s390 s390x armv7hl
  %if 0%{?rhel} && 0%{?rhel} == 7
@@ -20,12 +19,12 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	2.0.0
+Version:	3.0.0
 Release:	1PGSTY%{?dist}
 Summary:	A PostgreSQL foreign data wrapper for Redis
 License:	PostgreSQL
 URL:		https://github.com/pg-redis-fdw/redis_fdw
-Source0:	%{sname}-2.0+git20260808.ff37a7c8.tar.gz
+Source0:	%{sname}-%{version}.tar.gz
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27 hiredis-devel
 %if %llvm
@@ -41,7 +40,7 @@ This code was originally experimental, and largely intended as a pet project for
 By all means use it, but do so entirely at your own risk! You have been warned!
 
 %prep
-%setup -q -n redis_fdw-%{snapshot_commit}
+%setup -q -n %{sname}-%{version}
 
 %build
 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} USE_PGXS=1 %{?_smp_mflags}
@@ -56,13 +55,15 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} USE_PGXS=
 %{pginstdir}/share/extension/%{pname}.control
 %{pginstdir}/share/extension/%{pname}*sql
 %exclude /usr/lib/.build-id/*
-%exclude %{pginstdir}/doc/extension/README.md
 
 %if %llvm
    %{pginstdir}/lib/bitcode/*
 %endif
 
 %changelog
+* Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - 3.0.0-1PGSTY
+- Update to upstream 3.0.0.
+
 * Wed Nov 25 2026 Ruohang Feng <rh@vonng.com> - 2.0.0-1PGSTY
 - Use a short package version for upstream snapshot ff37a7c8.
 

@@ -23,7 +23,7 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	2.11.3
+Version:	2.12.1
 Release:	1PGSTY%{?dist}
 Summary:	Additional tools for PL/pgSQL function validation
 License:	MIT
@@ -66,6 +66,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} install D
 %endif
 
 %changelog
+* Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - 2.12.1-1PGSTY
+- Update to upstream 2.12.1.
+
 * Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 2.11.3-1PGSTY
 - Update to upstream 2.11.3.
 

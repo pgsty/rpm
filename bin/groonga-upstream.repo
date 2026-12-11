@@ -1,0 +1,20 @@
+[apache-arrow-upstream]
+name=Apache Arrow for AlmaLinux $releasever - $basearch
+baseurl=https://packages.apache.org/artifactory/api/download/arrow/almalinux/$releasever/$basearch/
+enabled=0
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Apache-Arrow
+skip_if_unavailable=0
+module_hotfixes=1
+
+[groonga-upstream]
+name=Groonga for AlmaLinux $releasever - $basearch
+baseurl=https://packages.groonga.org/almalinux/$releasever/$basearch/
+enabled=0
+gpgcheck=1
+# Groonga signs its RPMs. Its AlmaLinux repository has no detached repomd signature.
+repo_gpgcheck=0
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-34839225
+skip_if_unavailable=0
+module_hotfixes=1

@@ -5,7 +5,7 @@
 
 Name:           mimus-19
 Version:        19.0.1
-Release:        1PGSTY%{?dist}
+Release:        2PGSTY%{?dist}
 Summary:        Mimus PostgreSQL 19 server and clients
 License:        PostgreSQL
 URL:            https://github.com/pgsty/mimus
@@ -15,6 +15,10 @@ ExclusiveArch:  x86_64 aarch64
 BuildRequires:  gcc gcc-c++ make perl bison flex readline-devel zlib-devel
 BuildRequires:  openssl-devel libxml2-devel libxslt-devel libicu-devel
 BuildRequires:  libuuid-devel lz4-devel libzstd-devel llvm-devel clang-devel
+BuildRequires:  pkgconf-pkg-config liburing-devel numactl-devel libcurl-devel
+BuildRequires:  krb5-devel openldap-devel pam-devel libselinux-devel systemd-devel
+BuildRequires:  perl-ExtUtils-Embed python3-devel tcl-devel gettext systemtap-sdt-devel
+BuildRequires:  perl-Test-Harness perl-IPC-Run perl-Test-Simple perl-Time-HiRes
 Requires:       tzdata
 
 %description
@@ -23,6 +27,7 @@ Mimus 19 server, client tools and private runtime libraries in /usr/mimus-19.
 %package devel
 Summary:        Headers and PGXS for building Mimus 19 extensions
 Requires:       %{name}%{?_isa} = %{version}-%{release}
+Requires:       krb5-devel openssl-devel systemtap-sdt-devel
 
 %description devel
 Server headers, static libraries and PGXS from this Mimus build.
@@ -62,6 +67,9 @@ done
 %files contrib -f contrib.files
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 19.0.1-2PGSTY
+- Enable io_uring and align optional build features with PGDG PostgreSQL 19.
+
 * Sun Dec 06 2026 Ruohang Feng <rh@vonng.com> - 19.0.1-1PGSTY
 - Identify Mimus in the PostgreSQL version banner.
 - Package the frozen Mimus 19.0.1 kernel, development kit and upstream contrib.

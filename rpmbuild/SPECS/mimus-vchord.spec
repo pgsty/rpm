@@ -1,5 +1,5 @@
 %global component vchord
-%global kernel_evr 19.0.1-1PGSTY%{?dist}
+%global kernel_evr 19.0.1-2PGSTY%{?dist}
 %define _build_id_links none
 %global _find_debuginfo_dwz_opts %{nil}
 %global __provides_exclude_from ^/usr/mimus-19/lib/.*\.so.*$
@@ -7,7 +7,7 @@
 
 Name:           mimus-19-%{component}
 Version:        1.5.0
-Release:        1PGSTY%{?dist}
+Release:        2PGSTY%{?dist}
 Summary:        VectorChord vector similarity search for Mimus 19
 License:        AGPL-3.0-only
 URL:            https://github.com/pgsty/vchord
@@ -41,5 +41,8 @@ test -s "%{buildroot}$(/usr/mimus-19/bin/pg_config --pkglibdir)/vchord.so"
 /usr/mimus-19
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 1.5.0-2PGSTY
+- Rebuild against the Mimus 19.0.1-2PGSTY SDK.
+
 * Sun Dec 06 2026 Ruohang Feng <rh@vonng.com> - 1.5.0-1PGSTY
 - Build vchord from pinned sources against the Mimus SDK.

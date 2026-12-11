@@ -1,12 +1,12 @@
 %global component snowflake
-%global kernel_evr 19.0.1-1PGSTY%{?dist}
+%global kernel_evr 19.0.1-2PGSTY%{?dist}
 %define _build_id_links none
 %global __provides_exclude_from ^/usr/mimus-19/lib/.*\.so.*$
 %global __requires_exclude ^(libpq|pg_documentdb[a-z_]*|libpgtypes|libecpg(_compat)?)\.so.*$
 
 Name:           mimus-19-%{component}
 Version:        2.6.1
-Release:        1PGSTY%{?dist}
+Release:        2PGSTY%{?dist}
 Summary:        Distributed unique identifiers for Mimus 19
 License:        PostgreSQL
 URL:            https://github.com/pgEdge/snowflake
@@ -38,5 +38,8 @@ test -s "%{buildroot}$(/usr/mimus-19/bin/pg_config --pkglibdir)/snowflake.so"
 /usr/mimus-19
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 2.6.1-2PGSTY
+- Rebuild against the Mimus 19.0.1-2PGSTY SDK.
+
 * Sun Dec 06 2026 Ruohang Feng <rh@vonng.com> - 2.6.1-1PGSTY
 - Build snowflake from pinned sources against the Mimus SDK.

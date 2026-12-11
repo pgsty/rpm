@@ -1,12 +1,12 @@
 %global component set-user
-%global kernel_evr 19.0.1-1PGSTY%{?dist}
+%global kernel_evr 19.0.1-2PGSTY%{?dist}
 %define _build_id_links none
 %global __provides_exclude_from ^/usr/mimus-19/lib/.*\.so.*$
 %global __requires_exclude ^(libpq|pg_documentdb[a-z_]*|libpgtypes|libecpg(_compat)?)\.so.*$
 
 Name:           mimus-19-%{component}
 Version:        4.3.0
-Release:        1PGSTY%{?dist}
+Release:        2PGSTY%{?dist}
 Summary:        Audited role switching for Mimus 19
 License:        PostgreSQL
 URL:            https://github.com/pgaudit/set_user
@@ -38,5 +38,8 @@ test -s "%{buildroot}$(/usr/mimus-19/bin/pg_config --pkglibdir)/set_user.so"
 /usr/mimus-19
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 4.3.0-2PGSTY
+- Rebuild against the Mimus 19.0.1-2PGSTY SDK.
+
 * Sun Dec 06 2026 Ruohang Feng <rh@vonng.com> - 4.3.0-1PGSTY
 - Build set-user from pinned sources against the Mimus SDK.

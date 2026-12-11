@@ -1,12 +1,12 @@
 %global component pgaudit
-%global kernel_evr 19.0.1-1PGSTY%{?dist}
+%global kernel_evr 19.0.1-2PGSTY%{?dist}
 %define _build_id_links none
 %global __provides_exclude_from ^/usr/mimus-19/lib/.*\.so.*$
 %global __requires_exclude ^(libpq|pg_documentdb[a-z_]*|libpgtypes|libecpg(_compat)?)\.so.*$
 
 Name:           mimus-19-%{component}
 Version:        19.0
-Release:        1PGSTY%{?dist}
+Release:        2PGSTY%{?dist}
 Summary:        PostgreSQL audit logging for Mimus 19
 License:        PostgreSQL
 URL:            https://github.com/pgaudit/pgaudit
@@ -38,5 +38,8 @@ test -s "%{buildroot}$(/usr/mimus-19/bin/pg_config --pkglibdir)/pgaudit.so"
 /usr/mimus-19
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 19.0-2PGSTY
+- Rebuild against the Mimus 19.0.1-2PGSTY SDK.
+
 * Sun Dec 06 2026 Ruohang Feng <rh@vonng.com> - 19.0-1PGSTY
 - Build pgaudit from pinned sources against the Mimus SDK.

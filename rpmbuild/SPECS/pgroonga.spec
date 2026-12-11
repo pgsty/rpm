@@ -2,7 +2,7 @@
 %global sname pgroonga
 %global pginstdir /usr/pgsql-%{pgmajorversion}
 
-%global groonga_min_version 16.1.8
+%global groonga_min_version 16.1.8-2PGSTY
 
 %if 0%{?pgmajorversion} < 15 || 0%{?pgmajorversion} > 19
 %{error:pgroonga supports PostgreSQL 15 through 19}
@@ -19,12 +19,8 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	4.1.0
-%if 0%{?rhel} == 9
-Release:	5PGSTY%{?dist}
-%else
-Release:	3PGSTY%{?dist}
-%endif
+Version:	4.1.1
+Release:	1PGSTY%{?dist}
 Summary:	Fast full-text search plugin for PostgreSQL based on Groonga
 Group:		Applications/Text
 License:	PostgreSQL
@@ -103,6 +99,10 @@ EOF
 %{pginstdir}/lib/*.so
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 4.1.1-1PGSTY
+- Update pgroonga and pgroonga_database to upstream 4.1.1.
+- Use the Groonga build linked to Arrow and Arrow Compute 26.
+
 * Tue Dec 01 2026 Ruohang Feng <rh@vonng.com> - 4.1.0-5PGSTY
 - Rebuild against Groonga 16.1.8.
 

@@ -3,7 +3,6 @@
 在 PGSTY 的 EL builder 进入 `rpmbuild/`。使用 `SPECS/mimus.spec` 构建主包、`mimus-19-devel` 和 `mimus-19-contrib`。每个外部扩展有自己的 `SPECS/mimus-<组件>.spec` 和同名功能包目标，以已装 SDK 独立构建。
 
 ```sh
-export MIMUS_INPUT=/var/tmp/mimus-r4-20261205/candidate/input
 make mimus-19
 dnf install ./RPMS/$(uname -m)/mimus-19-19*.rpm ./RPMS/$(uname -m)/mimus-19-devel-19*.rpm
 make mimus-19-vector
@@ -22,8 +21,12 @@ make mimus-19-vector
 
 安装匹配的 SDK 后，`make mimus-19-extensions` 可按清单构建全部 17 个外部组件。
 
+EL9、EL10 的 Mimus PostGIS 与 PGDG 的 `postgis37_19` 使用相同的 `geos315` 和 `proj98`。构建时从这两个版本的目录读取头文件与链接库，运行时也从对应目录加载。
+
+从 `19.0.1-2PGSTY` 起，内核按 PGDG PostgreSQL 19 的配置编入 `io_uring`。Pigsty 的 `pg_io_method: auto` 为 Mimus 选择 `worker`，兼容已发布的 `19.0.1-1PGSTY`。使用新修订且运行环境允许 `io_uring` 时，可显式设置 `pg_io_method: io_uring`，启动后用 `SHOW io_method` 确认。
+
 主包安装到 `/usr/mimus-19`。由部署方准备非 root 运行账户和 PGDATA。扩展保留上游版本，包管理器精确匹配它们构建时使用的内核包版本。安装后由实例管理员按需配置预加载并创建 SQL 扩展。MySQL、TDS 和 DocumentDB 各用独立实例。
 
-来源清单记录 r4 原件或共享源码镜像文件及 SHA-256。Spock 使用与 r4 同树的 `spock-5.0.15.tar.gz`。anon 和 vchord 使用共享镜像的 3.4.0 和 1.5.0 源码，Rust 工具链采用 1.100.0。anon 还需 cargo-pgrx 0.20.1。两个 Rust 配方沿用 Cargo.lock，可预填 Cargo 缓存后离线构建。
+来源清单记录 r4 原件或共享源码镜像文件及 SHA-256。Spock 使用与 r4 同树的 `spock-5.0.15.tar.gz`。anon 和 vchord 使用共享镜像的 3.4.0 和 1.5.0 源码，19.0.1-2 批次使用 Rust 1.100.1。anon 还需 cargo-pgrx 0.20.1。两个 Rust 配方沿用 Cargo.lock，可预填 Cargo 缓存后离线构建。
 
 接入新的 PGXS 扩展时，登记源码摘要，为它添加独立 `mimus-<组件>.spec` 并注册 Makefile 目标。普通 C 扩展复用 `mimus-extension.sh` 的 PGXS 构建段。

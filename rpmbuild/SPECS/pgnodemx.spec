@@ -20,9 +20,9 @@
 
 Name:		%{sname}_%{pgmajorversion}
 Version:	2.0.1
-Release:	1PGSTY%{?dist}
+Release:	2PGSTY%{?dist}
 Summary:	Capture node OS metrics via SQL queries
-License:	Apache-2.0 AND BSD-3-Clause
+License:	PostgreSQL AND Apache-2.0
 URL:		https://github.com/pgnodemx/pgnodemx
 Source0:	%{sname}-%{version}.tar.gz
 Patch0:		pgnodemx-2.0.1.patch
@@ -44,6 +44,8 @@ Executing role must have been granted pg_monitor membership (pgmonitor for Postg
 %setup -q -n %{sname}-%{version}
 %patch -P 0 -p1
 %patch -P 1 -p1
+sed -n '/This code is released under the PostgreSQL license/,/MODIFICATIONS\./s/^ \* \{0,1\}//p' pgnodemx.c > LICENSE.PostgreSQL
+test -s LICENSE.PostgreSQL
 
 %build
 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} USE_PGXS=1 %{?_smp_mflags}
@@ -53,7 +55,7 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} USE_PGXS=1 %{?_smp_mflags
 PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} USE_PGXS=1 %{?_smp_mflags} install DESTDIR=%{buildroot}
 
 %files
-%license LICENSE.md
+%license LICENSE.md LICENSE.PostgreSQL
 %{pginstdir}/lib/%{pname}.so
 %{pginstdir}/share/extension/%{pname}.control
 %{pginstdir}/share/extension/%{pname}*sql
@@ -65,6 +67,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} USE_PGXS=1 %{?_smp_mflags
 %endif
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 2.0.1-2PGSTY
+- Include the PostgreSQL license notice from the source alongside LICENSE.md.
+
 * Sat Nov 21 2026 Ruohang Feng <rh@vonng.com> - 2.0.1-1PGSTY
 - Add PostgreSQL 19 header and type compatibility.
 

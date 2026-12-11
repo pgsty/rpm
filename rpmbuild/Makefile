@@ -1422,7 +1422,7 @@ ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19:
 	QA_RPATHS=3 ./build ivorysql $(patsubst ivorysql-%,%,$@)
 
 ivorysql-contrib:
-	QA_RPATHS=3 rpmbuild -ba SPECS/ivorysql-contrib.spec
+	QA_RPATHS=3 ./build ivorysql-contrib 18
 
 ivorysql-all: ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-contrib ivorysql-19
 

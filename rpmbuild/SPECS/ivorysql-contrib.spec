@@ -12,19 +12,21 @@
 Name:           %{sname}
 Version:        %{ivoryversion}
 %if 0%{?rhel} == 8
-Release:        3PGSTY%{?dist}
-%else
 Release:        4PGSTY%{?dist}
+%else
+Release:        5PGSTY%{?dist}
 %endif
 Summary:        External extensions for IvorySQL 5 / PostgreSQL 18
 License:        Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-or-later AND ISC AND MIT AND PostgreSQL
 URL:            https://github.com/IvorySQL/IvorySQL
-Source0:        %{sname}-%{version}-sources-vector-1.0.0.tar.gz
-Source1:        ivorysql-contrib-build-%{version}-vector-1.0.0.sh
-Source2:        ivorysql-18-contrib-%{version}-vector-1.0.0-extensions.md
+Source0:        %{sname}-%{version}-sources-pgroonga-4.1.1.tar.gz
+Source1:        ivorysql-contrib-build-%{version}-pgroonga-4.1.1.sh
+Source2:        ivorysql-18-contrib-%{version}-pgroonga-4.1.1-extensions.md
 Source3:        sfcgal-config-pkgconf
 Patch0:         ivorysql-contrib-5.6-pgdg-geo.patch
 Patch1:         ivorysql-postgis-3.5.4-gdal313.patch
+Patch4:         postgis-CVE-2026-144604.patch
+Patch5:         postgis-CVE-2026-144605.patch
 %if 0%{?rhel} >= 10
 Patch2:         private-prefix-rpaths.patch
 BuildRequires:  patchelf
@@ -65,8 +67,8 @@ BuildRequires:  geos315-devel gdal313-devel proj99-devel
 %endif
 BuildRequires:  gmp-devel json-c-devel libgeotiff17-devel libxml2-devel libxslt-devel
 BuildRequires:  pcre2-devel protobuf-c-devel xerces-c-devel
-BuildRequires:  groonga-devel >= 16.1.8
-Requires:       groonga-libs >= 16.1.8
+BuildRequires:  groonga-devel >= 16.1.8-2PGSTY
+Requires:       groonga-libs >= 16.1.8-2PGSTY
 BuildRequires:  hiredis-devel libcurl-devel msgpack-devel scws xxhash-devel
 
 Requires:       ivorysql-18%{?_isa} >= 5.0
@@ -91,6 +93,7 @@ patch -p1 --fuzz=0 < %{PATCH3}
 patch -p1 --fuzz=0 < %{PATCH2}
 %endif
 %{__cp} -p %{PATCH1} ivorysql-postgis-3.5.4-gdal313.patch
+%{__cp} -p %{PATCH4} %{PATCH5} .
 %{__cp} -p %{SOURCE2} EXTENSIONS.md
 %{__cp} -p %{SOURCE3} sfcgal-config-pkgconf
 %{__chmod} +x ivorysql-contrib-build.sh sfcgal-config-pkgconf
@@ -99,6 +102,10 @@ patch -p1 --fuzz=0 < %{PATCH2}
 %set_build_flags
 # The installed IvorySQL PGXS can refer to the LLVM version of its build host.
 export MAKEFLAGS="${MAKEFLAGS:+$MAKEFLAGS }LLVM_BINPATH=$(llvm-config --bindir) CLANG=%{_bindir}/clang"
+%if 0%{?rhel} >= 9
+# PGXS adds the system library directory before PostGIS's GDAL flags.
+export MAKEFLAGS="$MAKEFLAGS LIBGDAL_LDFLAGS=/usr/gdal313/lib/libgdal.so"
+%endif
 RPM_BUILD_NCPUS=%{_smp_build_ncpus} ./ivorysql-contrib-build.sh
 
 %install
@@ -116,6 +123,13 @@ find %{buildroot}%{pgbaseinstdir}/bin -maxdepth 1 -type f -name '*.py' \
     -exec sed -i '1s|^#!/usr/bin/env python$|#!/usr/bin/python3|' {} +
 
 %check
+%if 0%{?rhel} >= 9
+gdal_soname=$(objdump -p /usr/gdal313/lib/libgdal.so | awk '$1 == "SONAME" {print $2}')
+test -n "$gdal_soname"
+for elf in %{buildroot}%{pgbaseinstdir}/lib/postgresql/postgis_raster-3.so %{buildroot}%{pgbaseinstdir}/bin/raster2pgsql; do
+    objdump -p "$elf" | awk '$1 == "NEEDED" {print $2}' | grep -Fx "$gdal_soname"
+done
+%endif
 test "$(find %{buildroot}%{pgbaseinstdir}/share/postgresql/extension -maxdepth 1 -name '*.control' | wc -l)" -eq 39
 test "$(find %{buildroot}%{pgbaseinstdir}/lib/postgresql -maxdepth 1 -type f -name '*.so' | wc -l)" -eq 39
 test -f %{buildroot}%{pgbaseinstdir}/lib/postgresql/wal2json.so
@@ -127,6 +141,12 @@ grep -Eq "^default_version[[:space:]]*=[[:space:]]*'?2[.]8'?" \
 %{pgbaseinstdir}
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 5.6-5PGSTY
+- Update bundled PGroonga to 4.1.1 (release 4 on EL8).
+- Build PGroonga with the Groonga libraries linked to Arrow and Arrow Compute 26.
+- Backport CVE-2026-144604 and CVE-2026-144605 to PostGIS 3.5.4.
+- Link the raster module and loader to PGDG GDAL on EL9 and EL10.
+
 * Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - 5.6-4PGSTY
 - Rebuild the contrib bundle with pgvector 1.0.0 (release 3 on EL8).
 

@@ -21,7 +21,7 @@
 
 Name:		groonga
 Version:	16.1.8
-Release:	1PGSTY%{?dist}
+Release:	2PGSTY%{?dist}
 Summary:	An Embeddable Fulltext Search Engine
 
 Group:		Applications/Text
@@ -39,7 +39,7 @@ BuildRequires:	gcc-toolset-15-gcc gcc-toolset-15-gcc-c++ gcc-toolset-15-annobin-
 BuildRequires:	make
 BuildRequires:	redhat-rpm-config
 BuildRequires:	systemd-rpm-macros
-BuildRequires:	arrow-compute-devel >= 25.0.1
+BuildRequires:	arrow-compute-devel >= 26.0.1
 %if %{enable_language_model_knn}
 BuildRequires:	blas-devel
 BuildRequires:	lapack-devel
@@ -85,7 +85,7 @@ on relational data model.
 Summary:	Runtime libraries for Groonga
 Group:		System Environment/Libraries
 License:	LGPLv2 and (MIT or GPLv2)
-Requires:	arrow2500-libs
+Requires:	arrow2600-libs
 Requires:	libzstd
 Requires:	lz4
 %if ! %{is_amazon_linux}
@@ -165,7 +165,7 @@ Documentation for Groonga
 Summary:	Libraries and header files for Groonga
 Group:		Development/Libraries
 Requires:	%{name}-libs = %{version}-%{release}
-Requires:	arrow-compute-devel >= 25.0.1
+Requires:	arrow-compute-devel >= 26.0.1
 %if ! %{is_amazon_linux}
 Requires:	msgpack-devel
 %endif
@@ -243,7 +243,7 @@ Munin plugins for Groonga
 
 %build
 %if 0%{?rhel} == 8
-# Arrow 25 headers require C++20, unavailable in the EL8 base GCC 8.
+# Arrow headers require C++20, unavailable in the EL8 base GCC 8.
 source /opt/rh/gcc-toolset-15/enable
 export CC=/opt/rh/gcc-toolset-15/root/usr/bin/gcc
 export CXX=/opt/rh/gcc-toolset-15/root/usr/bin/g++
@@ -380,6 +380,11 @@ exit 0
 %systemd_postun munin-node
 %endif
 
+
+%check
+for soname in libarrow.so.2600 libarrow_compute.so.2600; do
+    objdump -p %{buildroot}%{_libdir}/libgroonga.so.0 | awk '$1 == "NEEDED" {print $2}' | grep -Fx "$soname"
+done
 
 %files
 %defattr(-,root,root,-)
@@ -537,6 +542,9 @@ exit 0
 %endif
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 16.1.8-2PGSTY
+- Rebuild against Apache Arrow and Arrow Compute 26.0.1 and check both SONAMEs.
+
 * Tue Dec 01 2026 Ruohang Feng <rh@vonng.com> - 16.1.8-1PGSTY
 - Update to upstream 16.1.8.
 

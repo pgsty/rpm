@@ -8,7 +8,7 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        2.0.1
+Version:        2.0.4
 Release:        1PGSTY%{?dist}
 Summary:        Extended Date Time Format functions for PostgreSQL
 License:        MIT OR Apache-2.0
@@ -56,6 +56,10 @@ cp -a %{_builddir}/%{sname}-package%{pginstdir}/. %{buildroot}%{pginstdir}/
 %{pginstdir}/share/extension/%{pname}--*.sql
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 2.0.4-1PGSTY
+- Update to upstream 2.0.4.
+- Upstream provides no SQL upgrade path from 2.0.1 to 2.0.4.
+
 * Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - 2.0.1-1PGSTY
 - Update to upstream 2.0.1.
 

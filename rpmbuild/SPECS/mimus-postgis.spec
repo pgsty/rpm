@@ -20,6 +20,8 @@ BuildRequires:  mimus-19-devel%{?_isa} = %{kernel_evr}
 BuildRequires:  gcc make clang llvm-devel pkgconf-pkg-config
 BuildRequires:  gcc-c++ gmp-devel json-c-devel libxml2-devel protobuf-c-devel protobuf-c-compiler
 BuildRequires:  %{geos_package}-devel >= 3.15.0, %{proj_package}-devel >= 9.8.1
+# proj.pc uses these private dependencies when pkg-config resolves its Cflags.
+BuildRequires:  pkgconfig(sqlite3) pkgconfig(libtiff-4) pkgconfig(libcurl)
 Requires:       mimus-19%{?_isa} = %{kernel_evr}
 Requires:       %{geos_package}%{?_isa} >= 3.15.0, %{proj_package}%{?_isa} >= 9.8.1
 
@@ -49,6 +51,7 @@ test -s "%{buildroot}$(/usr/mimus-19/bin/pg_config --pkglibdir)/postgis-3.so"
 * Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 3.7.0-2PGSTY
 - Rebuild against the Mimus 19.0.1-2PGSTY SDK.
 - Build and load the same PGDG GEOS and PROJ libraries as postgis37_19.
+- Declare the pkg-config dependencies needed to discover PGDG PROJ.
 
 * Sun Dec 06 2026 Ruohang Feng <rh@vonng.com> - 3.7.0-1PGSTY
 - Build postgis from pinned sources against the Mimus SDK.

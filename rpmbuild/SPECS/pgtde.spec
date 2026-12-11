@@ -25,13 +25,13 @@
 %global statmonitor_srcdir pg_stat_monitor-%{pgstatmonitorversion}
 %global wal2jsonversion 2.6
 %global setuserversion 4.2.0
-%global pkgrevision 2
+%global pkgrevision 3
 %else
 %global kernel_srcdir percona-postgresql-%{pgversion}.%{perconarelease}
 %global statmonitor_srcdir percona-pg_stat_monitor-%{pgstatmonitorversion}
 %global wal2jsonversion 2.7
 %global setuserversion 4.3.0
-%global pkgrevision 3
+%global pkgrevision 4
 %endif
 %global pgvectorversion 1.0.0
 %global pgrepackversion 1.5.3
@@ -73,6 +73,8 @@ Source14:       percona-postgis-tiger-geocoder19-%{tigerversion}.tar.gz
 Patch0:         pg_repack-1.5.3.patch
 Patch1:         pgtde-18.6.patch
 Patch2:         pgtde-upgrade-backend.patch
+Patch3:         postgis-CVE-2026-144604.patch
+Patch4:         postgis-CVE-2026-144605.patch
 
 ExclusiveArch:  aarch64 x86_64
 
@@ -124,6 +126,8 @@ sed -i 's/"PostgreSQL \$PG_VERSION on /"PostgreSQL %{pgversion} (Percona Server 
 %{__mv} percona-pg_tde%{pgmajorversion}-%{pgtdeversion} .pg_tde-src
 %{__tar} -xzf %{SOURCE3}
 %{__mv} percona-postgis-%{postgisversion} .postgis-src
+patch -d .postgis-src -p1 --fuzz=0 < %{PATCH3}
+patch -d .postgis-src -p1 --fuzz=0 < %{PATCH4}
 %{__tar} -xzf %{SOURCE4}
 %{__mv} pgvector-%{pgvectorversion} .pgvector-src
 %{__tar} -xzf %{SOURCE5}
@@ -433,6 +437,10 @@ getent group postgres >/dev/null 2>&1 || groupadd -g 26 -r postgres >/dev/null 2
 getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/pgsql -s /bin/bash -c "PostgreSQL Server" -u 26 postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/pgsql -s /bin/bash -c "PostgreSQL Server" postgres >/dev/null 2>&1 || :
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 19.0-4PGSTY
+- Backport CVE-2026-144604 and CVE-2026-144605 to bundled PostGIS on PG18 and PG19.
+- Use release 3 for the EL8 PostgreSQL 18.6 bundle.
+
 * Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - %{pgversion}-%{pkgrevision}PGSTY
 - Build the bundled vector extension from pgvector 1.0.0.
 

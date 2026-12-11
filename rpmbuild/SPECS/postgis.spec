@@ -9,8 +9,8 @@
 %global sname	postgis
 %global pginstdir /usr/pgsql-%{pgmajorversion}
 
-%if 0%{?pgmajorversion} < 15 || 0%{?pgmajorversion} > 18
-%{error:postgis only supports PostgreSQL 15 through 18}
+%if 0%{?pgmajorversion} < 15 || 0%{?pgmajorversion} > 19 || (0%{?rhel} == 8 && 0%{?pgmajorversion} > 18)
+%{error:postgis supports PostgreSQL 15 through 19 on EL9/10 and 15 through 18 on EL8}
 %endif
 
 %pgdg_set_gis_variables
@@ -36,6 +36,11 @@
 %global	projinstdir %proj98instdir
 %endif
 
+%if 0%{?rhel} >= 9
+# PGXS can put /usr/lib64 ahead of the PGDG GDAL library directory.
+%global gdal_make_arg LIBGDAL_LDFLAGS=%{gdalinstdir}/lib/libgdal.so
+%endif
+
 %{!?llvm:%global llvm 1}
 
 # Propagate %%llvm into the actual build: PGXS decides whether to invoke
@@ -44,7 +49,13 @@
 # through to make, setting %%llvm 0 here only drops the llvm BuildRequires/
 # subpackage/files, while the build still tries to run clang regardless.
 %if %llvm
+%if 0%{?rhel} == 8
+# EL8 PGXS records the LLVM path from the build host. Its installed LLVM
+# module can have a different versioned bindir.
+%global with_llvm_arg LLVM_BINPATH="$(llvm-config --bindir)" CLANG=%{_bindir}/clang
+%else
 %global with_llvm_arg %{nil}
+%endif
 %else
 %global with_llvm_arg with_llvm=no
 %endif
@@ -67,7 +78,12 @@
 Summary:	Geographic Information Systems Extensions to PostgreSQL
 Name:		%{sname}%{postgiscurrmajorversion}_%{pgmajorversion}
 Version:	%{postgismajorversion}.%{postgismicroversion}
+# The PGSTY 3.7.0 release history starts on EL8. EL9/10 use PGDG.
+%if 0%{?rhel} == 8
+Release:        2PGSTY%{?dist}
+%else
 Release:        1PGSTY%{?dist}
+%endif
 %if 0%{?rhel} == 8
 # EL8 otherwise seeds identical client binaries only with VERSION-RELEASE.
 # Include the PG-specific package name so their build-id links can coexist.
@@ -77,6 +93,8 @@ License:        GPL-2.0-or-later
 Source0:	https://download.osgeo.org/postgis/source/postgis-%{version}.tar.gz
 Source2:	https://download.osgeo.org/postgis/docs/postgis-%{version}-en.pdf
 Source4:	%{sname}%{postgiscurrmajorversion}-filter-requires-perl-Pg.sh
+Patch0:         postgis-CVE-2026-144604.patch
+Patch1:         postgis-CVE-2026-144605.patch
 
 URL:		https://www.postgis.net/
 
@@ -101,7 +119,7 @@ BuildRequires:	libjson-c-devel proj%{projmajorversion}-devel >= %{projfullversio
 BuildRequires:	proj%{projmajorversion}-devel >= %{projfullversion} flex json-c-devel
 %endif
 BuildRequires:	libxml2-devel
-BuildRequires:  gcc gcc-c++ make autoconf automake libtool pkgconf-pkg-config perl patchelf
+BuildRequires:  gcc gcc-c++ make autoconf automake libtool pkgconf-pkg-config perl patch patchelf
 %if %{shp2pgsqlgui}
 BuildRequires:	gtk2-devel > 2.8.0
 %endif
@@ -211,6 +229,8 @@ The %{name}-utils package provides the utilities for PostGIS.
 
 %prep
 %setup -q -n %{sname}-%{version}
+patch -p1 --fuzz=0 < %{PATCH0}
+patch -p1 --fuzz=0 < %{PATCH1}
 # Copy .pdf file to top directory before installing.
 %{__cp} -p %{SOURCE2} %{sname}-%{version}.pdf
 
@@ -263,7 +283,7 @@ autoconf
 	--with-geosconfig=%{geosinstdir}/bin/geos-config \
 	--with-gdalconfig=%{gdalinstdir}/bin/gdal-config
 
-SHLIB_LINK="$SHLIB_LINK" %{__make} %{?_smp_mflags} LPATH=`%{pginstdir}/bin/pg_config --pkglibdir` shlib="%{sname}-%{postgissomajorversion}.so" %{with_llvm_arg}
+SHLIB_LINK="$SHLIB_LINK" %{__make} %{?_smp_mflags} LPATH=`%{pginstdir}/bin/pg_config --pkglibdir` shlib="%{sname}-%{postgissomajorversion}.so" %{with_llvm_arg} %{?gdal_make_arg}
 
 %{__make} %{?_smp_mflags} -C extensions %{with_llvm_arg}
 
@@ -273,7 +293,7 @@ SHLIB_LINK="$SHLIB_LINK" %{__make} %{?_smp_mflags} LPATH=`%{pginstdir}/bin/pg_co
 
 %install
 %{__rm} -rf %{buildroot}
-SHLIB_LINK="$SHLIB_LINK" %{__make} %{?_smp_mflags} install DESTDIR=%{buildroot} %{with_llvm_arg}
+SHLIB_LINK="$SHLIB_LINK" %{__make} %{?_smp_mflags} install DESTDIR=%{buildroot} %{with_llvm_arg} %{?gdal_make_arg}
 
 %if %utils
 %{__install} -d %{buildroot}%{_datadir}/%{name}
@@ -294,6 +314,15 @@ for elf in %{buildroot}%{pginstdir}/lib/*.so \
     ; do
     patchelf --force-rpath --set-rpath '$ORIGIN/../lib:$ORIGIN/../../geos%{geosmajorversion}/lib64:$ORIGIN/../../proj%{projmajorversion}/lib64:$ORIGIN/../../gdal%{gdalmajorversion}/lib' "$elf"
 done
+
+%if 0%{?rhel} >= 9 && %{raster}
+%check
+gdal_soname=$(objdump -p %{gdalinstdir}/lib/libgdal.so | awk '$1 == "SONAME" {print $2}')
+test -n "$gdal_soname"
+for elf in %{buildroot}%{pginstdir}/lib/postgis_raster-3.so %{buildroot}%{pginstdir}/bin/raster2pgsql; do
+    objdump -p "$elf" | awk '$1 == "NEEDED" {print $2}' | grep -Fx "$gdal_soname"
+done
+%endif
 
 # Create alternatives entries for common binaries
 %post client
@@ -419,6 +448,12 @@ fi
 %endif
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 3.7.0-2PGSTY
+- Backport the upstream raster fixes for CVE-2026-144604 and CVE-2026-144605.
+- Link raster to the matching PGDG GDAL library when system GDAL is installed.
+- Build the fixed raster module for PostgreSQL 19 on EL9 and EL10.
+- Use revision 2 on EL8 and revision 1 for the unpublished EL9/10 builds.
+
 * Thu Nov 05 2026 Ruohang Feng <rh@vonng.com> - 3.7.0-1PGSTY
 - Supply GMP build flags on EL8, where gmp-devel does not ship pkg-config metadata.
 - Disable EL8 LTO at configure time instead of partially stripping -flto=auto.

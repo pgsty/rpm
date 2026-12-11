@@ -116,7 +116,7 @@ cron_utils:
 ###############################################################
 
 postgis:
-	./build postgis 15 16 17 18
+	./build postgis 15 16 17 18 $(if $(filter 9 10,$(shell rpm -E '%{?rhel}')),19)
 
 address_standardizer:
 	./build address_standardizer 15 16 17 18 19

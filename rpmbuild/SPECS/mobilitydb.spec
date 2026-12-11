@@ -15,17 +15,18 @@
 
 Name:           %{sname}_%{pgmajorversion}
 Version:        1.3.3
-Release:        1PGSTY%{?dist}
+Release:        2PGSTY%{?dist}
 Summary:        Geospatial trajectory data management and analysis platform
-# MobilityDB is PostgreSQL-licensed; the shared library embeds GPL-2.0-or-later
-# PostGIS liblwgeom/libpgcommon objects, as documented by debian/copyright.
-License:        PostgreSQL AND GPL-2.0-or-later
+# The shared library embeds PostGIS objects, including the MIT geohash code.
+License:        PostgreSQL AND GPL-2.0-or-later AND MIT
 URL:            https://mobilitydb.com/
 Source0:        %{sname}-%{version}.tar.gz
 # https://github.com/MobilityDB/MobilityDB/archive/refs/tags/v1.3.3.tar.gz
 
 # Upstream fix for in-place mutation of stored geometry inputs.
 Patch0:         mobilitydb-1.3.2-preserve-geometry-input.patch
+# Attribution from liblwgeom/lwalgorithm.c and the Debian copyright file.
+Patch1:         mobilitydb-1.3.3-geohash-license.patch
 
 # Debian limits builds to 64-bit little-endian architectures. These are the two
 # such architectures in the PGSTY RPM matrix.
@@ -78,7 +79,7 @@ cmake --build build -- %{?_smp_mflags}
 DESTDIR=%{buildroot} cmake --install build
 
 %files
-%license LICENSE.txt
+%license LICENSE.txt LICENSE.geohash
 %doc README.md
 %{pginstdir}/lib/libMobilityDB-1.3.so
 %{pginstdir}/share/extension/mobilitydb.control
@@ -87,6 +88,9 @@ DESTDIR=%{buildroot} cmake --install build
 %{pginstdir}/share/extension/mobilitydb_datagen--*.sql
 
 %changelog
+* Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 1.3.3-2PGSTY
+- Include the MIT notice for the geohash code embedded from PostGIS.
+
 * Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 1.3.3-1PGSTY
 - Update to upstream 1.3.3.
 - Keep the geometry input fix and drop the obsolete build patches.

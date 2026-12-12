@@ -1,8 +1,8 @@
 %global sname timescaledb
 %global pginstdir /usr/pgsql-%{pgmajorversion}
 
-%if 0%{?pgmajorversion} < 16 || 0%{?pgmajorversion} > 18
-%{error:timescaledb 2.32.3 only supports PostgreSQL 16 through 18}
+%if 0%{?pgmajorversion} < 16 || 0%{?pgmajorversion} > 19
+%{error:timescaledb 2.32.3 is packaged for PostgreSQL 16 through 19}
 %endif
 
 Summary:	PostgreSQL based time-series database
@@ -12,6 +12,11 @@ Release:        1PGSTY%{?dist}
 License:	Apache-2.0 AND LicenseRef-Timescale AND PostgreSQL
 Source0:	%{sname}-%{version}.tar.gz
 URL:		https://github.com/timescale/timescaledb
+# Upstream still gates PostgreSQL 19 behind the experimental version check.
+%if 0%{?pgmajorversion} == 19
+%global pg_min_version 19.0
+%global ts_experimental -DEXPERIMENTAL=ON
+%endif
 # New composite datum symbols require the November 2026 security minors.
 %if 0%{?pgmajorversion} == 18
 %global pg_min_version 18.7
@@ -41,7 +46,7 @@ grep -qx 'version = %{version}' version.config
 # Disable telemetry
 export PATH=%{pginstdir}/bin:$PATH
 %set_build_flags
-./bootstrap -DSEND_TELEMETRY_DEFAULT=NO -DREGRESS_CHECKS=OFF
+./bootstrap -DSEND_TELEMETRY_DEFAULT=NO -DREGRESS_CHECKS=OFF %{?ts_experimental}
 
 %build
 export PATH=%{pginstdir}/bin:$PATH
@@ -70,6 +75,7 @@ rm -rf %{buildroot}%{pginstdir}/lib/pgxs/src/test/perl/
 %changelog
 * Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 2.32.3-1PGSTY
 - Update to upstream 2.32.3.
+- Enable experimental support for PostgreSQL 19 only.
 
 * Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 2.32.2-1PGSTY
 - Update to upstream 2.32.2.

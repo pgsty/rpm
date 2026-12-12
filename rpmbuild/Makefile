@@ -1394,9 +1394,8 @@ neon:
 pdu:
 	./build pdu 15 16 17 18
 
-pgdog:			# rust 1.96.1, pinned Git dependency vendor
-	cp -f SPECS/patches/pgdog-0.1.63.patch SOURCES/pgdog-0.1.63.patch
-	rpmbuild -ba SPECS/pgdog.spec
+pgdog:			# standalone, stage the versioned patch once
+	./build pgdog 18
 pgdog-install:
 	sudo yum remove -y pgdog || /bin/true
 	sudo rpm -Uvh --replacepkgs ~/rpmbuild/RPMS/$(ARCH)/pgdog-[0-9]*.$(ARCH).rpm

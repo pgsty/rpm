@@ -2,12 +2,12 @@
 %global pginstdir /usr/pgsql-%{pgmajorversion}
 
 %if 0%{?pgmajorversion} < 16 || 0%{?pgmajorversion} > 18
-%{error:timescaledb 2.32.2 only supports PostgreSQL 16 through 18}
+%{error:timescaledb 2.32.3 only supports PostgreSQL 16 through 18}
 %endif
 
 Summary:	PostgreSQL based time-series database
 Name:		%{sname}-tsl_%{pgmajorversion}
-Version:	2.32.2
+Version:	2.32.3
 Release:        1PGSTY%{?dist}
 License:	Apache-2.0 AND LicenseRef-Timescale AND PostgreSQL
 Source0:	%{sname}-%{version}.tar.gz
@@ -68,6 +68,9 @@ rm -rf %{buildroot}%{pginstdir}/lib/pgxs/src/test/perl/
 %{pginstdir}/share/extension/%{sname}.control
 
 %changelog
+* Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 2.32.3-1PGSTY
+- Update to upstream 2.32.3.
+
 * Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 2.32.2-1PGSTY
 - Update to upstream 2.32.2.
 

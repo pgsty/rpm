@@ -23,14 +23,14 @@
 %global __provides_exclude_from ^%{pgbaseinstdir}/lib/.*\\.so.*$
 %global __requires_exclude ^(libecpg(_compat)?|libpgtypes|libpq|libpqwalreceiver)\\.so.*$
 
-Name:		%{sname}-%{pgmajorversion}
+Name:		%{sname}-%{pgmajorversion}-core
 Version:	1.10.3
-Release:	2PGSTY%{?dist}
-Summary:	OrioleDB PostgreSQL kernel with bundled storage engine extension
-License:	PostgreSQL AND Apache-2.0
+Release:	3PGSTY%{?dist}
+Summary:        PostgreSQL %{upstream_pgver} with OrioleDB patchset %{orioledb_patchset}
+License:	PostgreSQL
 URL:		https://github.com/orioledb/orioledb
-Source0:	%{srcdir}.tar.gz
-Source1:	%{sname}-%{version}.tar.gz
+Source0:        postgresql-%{upstream_pgver}.tar.gz
+Source1:        postgresql-%{upstream_pgver}-orioledb-%{pgmajorversion}_%{orioledb_patchset}.patch.gz
 Patch0:		oriolepg-postgresql-branding.patch
 
 BuildRequires:  glibc-devel, bison >= 2.3, flex >= 2.5.35, gettext >= 0.10.35, chrpath
@@ -49,28 +49,28 @@ BuildRequires:  perl-interpreter < 4:5.30
 Requires:       tzdata
 Requires(pre):  shadow-utils
 
+Source90:       pg-source.py
+Source91:       pg-sources.json
+Source92:       split-sdk.sh
+BuildRequires:  git-core python3
+Conflicts:      orioledb-%{pgmajorversion} < %{version}-%{release}
+
 %description
-OrioleDB is a modern cloud-native storage engine for PostgreSQL.
-This package bundles the patched PostgreSQL %{pgmajorversion} kernel and the
-OrioleDB %{version} extension under %{pgbaseinstdir}.
-It is based on PostgreSQL %{upstream_pgver} and upstream OrioleDB patchset
-%{orioledb_patchset}.
+Private PostgreSQL kernel for orioledb-%{pgmajorversion}. External modules use the matching SDK.
+
+%package -n orioledb-%{pgmajorversion}-devel
+Summary:        Server headers, static libraries and PGXS for orioledb-%{pgmajorversion}
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+Requires:       openssl-devel systemtap-sdt-devel
+Conflicts:      orioledb-%{pgmajorversion} < %{version}-%{release}
+
+%description -n orioledb-%{pgmajorversion}-devel
+Development files for external modules targeting orioledb-%{pgmajorversion}.
 
 %prep
-%setup -q -n %{srcdir}
+%setup -q -T -c -n %{name}-%{version}
+python3 %{SOURCE90} orioledb-%{pgmajorversion} %{_sourcedir} .
 %patch -P 0 -p1
-
-rm -rf .orioledb-src contrib/orioledb
-mkdir -p .orioledb-src
-tar -xzf %{SOURCE1} -C .orioledb-src
-orioledb_src=$(find .orioledb-src -mindepth 1 -maxdepth 1 -type d | head -n 1)
-if [ -z "$orioledb_src" ]; then
-  echo "cannot locate extracted OrioleDB source tree" >&2
-  exit 1
-fi
-mv "$orioledb_src" contrib/orioledb
-
-sed -ri 's/^([[:space:]]*)vacuumlo$/\1orioledb\t\\\n\1vacuumlo/' contrib/Makefile
 
 %build
 %set_build_flags
@@ -106,7 +106,7 @@ ORIOLEDB_VERSION=%{version} ./configure --enable-rpath \
 --enable-nls \
 --enable-dtrace
 
-# Source tarball build has no git metadata, force patchset for contrib/orioledb.
+# Source tarball build has no git metadata, export the pinned patchset through PGXS.
 sed -ri 's|^ORIOLEDB_PATCHSET_VERSION =.*|ORIOLEDB_PATCHSET_VERSION = %{orioledb_patchset}|' src/Makefile.global
 
 cd src/backend
@@ -115,29 +115,38 @@ cd ../..
 MAKELEVEL=0 %{__make} %{?_smp_mflags} world-bin
 
 %install
-%{__rm} -rf %{buildroot}
-%{__make} DESTDIR=%{buildroot} VERBOSE=1 %{?_smp_mflags} install-world-bin
-for library in %{buildroot}%{pgbaseinstdir}/lib/postgresql/*plpython3*.so; do
+export QA_RPATHS=0x0003
+mkdir -p .parts/{runtime,sdk} %{buildroot}
+%{__make} DESTDIR="$PWD/.parts/runtime" %{?_smp_mflags} install-world-bin
+for library in .parts/runtime%{pgbaseinstdir}/lib/postgresql/*plpython3*.so; do
   [ -e "$library" ] || continue
   chrpath -d "$library"
 done
+bash %{SOURCE92} .parts/runtime .parts/sdk %{pgbaseinstdir}
+for part in runtime sdk; do
+    cp -a .parts/$part/. %{buildroot}/
+    (cd .parts/$part && find usr ! -type d -printf '/%%p\n' | LC_ALL=C sort) > "$part.files"
+done
+(cd %{buildroot} && find .%{pgbaseinstdir} -type d -printf '%%p\n' | sed 's|^\.|%%dir |' | LC_ALL=C sort) >> runtime.files
 
-%files
-%doc README* HISTORY
+%check
+test -x %{buildroot}%{pgbaseinstdir}/bin/postgres
+test -s %{buildroot}%{pgbaseinstdir}/lib/postgresql/pgxs/src/makefiles/pgxs.mk
+
+%files -f runtime.files
+%doc README*
 %license COPYRIGHT
-%license contrib/orioledb/LICENSE-APACHE.txt contrib/orioledb/LICENSE-POSTGRESQL.txt
-%license contrib/orioledb/PATENTS.txt
-%{pgbaseinstdir}/lib/*
-%{pgbaseinstdir}/bin/*
-%{pgbaseinstdir}/share/*
-%{pgbaseinstdir}/include/*
-%doc %{pgbaseinstdir}/doc/*
+
+%files -n orioledb-%{pgmajorversion}-devel -f sdk.files
 
 %pre
 getent group postgres >/dev/null 2>&1 || groupadd -g 26 -r postgres >/dev/null 2>&1 || groupadd -r postgres >/dev/null 2>&1 || :
 getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/pgsql -s /bin/bash -c "PostgreSQL Server" -u 26 postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/pgsql -s /bin/bash -c "PostgreSQL Server" postgres >/dev/null 2>&1 || :
 
 %changelog
+* Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 1.10.3-3PGSTY
+- Build the kernel and SDK from a verified PostgreSQL delta.
+
 * Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 1.10.3-2PGSTY
 - Identify the kernel once in the PostgreSQL version banner.
 

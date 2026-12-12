@@ -215,6 +215,34 @@ else
 fi
 
 cat ${SPEC_FILE} | grep -E '^Version:|^Release:|^Summary:|^License:|^URL:|^Source0:'
+# The replay helper and lock must be in the SRPM for offline rebuilds.
+# Preserve a complete file for concurrent readers of the same SOURCES directory.
+function stage_kernel_input() {
+    local file=$1 dest="$SOURCES_DIR/${1##*/}" temp
+    [[ -s $file && ! -L $dest ]] || return 1
+    if cmp -s -- "$file" "$dest"; then return 0; fi
+    temp=$(mktemp "$SOURCES_DIR/.kernel-input.XXXXXXXX") || return 1
+    if ! cp -p -- "$file" "$temp" || ! mv -fT -- "$temp" "$dest"; then
+        rm -f -- "$temp"
+        return 1
+    fi
+}
+
+case "$EXTENSION_NAME" in
+    pgtde|pgtde-tde|babelfish|babelfish-extensions|orioledb|orioledb-engine)
+        for helper in pg-source.py pg-sources.json split-sdk.sh; do
+            stage_kernel_input "$SPEC_DIR/kernels/$helper" || exit 1
+        done ;;
+    pgtde-contrib)
+        for helper in pg-source.py pg-sources.json; do
+            stage_kernel_input "$SPEC_DIR/kernels/$helper" || exit 1
+        done
+        for ver in $VERSIONS; do
+            version=$(rpmspec -q --srpm --qf '%{VERSION}' --define "pgmajorversion $ver" "$SPEC_FILE") || exit 1
+            stage_kernel_input "$SPEC_DIR/manifests/pgtde-$version-contrib.sha256" || exit 1
+        done ;;
+esac
+
 if ! stage_declared_patches; then
     log_error "failed to stage declared patches for ${EXTENSION_NAME}"
     exit 1

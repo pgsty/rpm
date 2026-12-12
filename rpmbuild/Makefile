@@ -1426,10 +1426,38 @@ ivorysql-contrib:
 ivorysql-all: ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-contrib ivorysql-19
 
 pgtde: pgtde-18
-pgtde-18 pgtde-19:
-	version=$$(rpmspec -q --srpm --qf '%{VERSION}' --define "pgmajorversion $(@:pgtde-%=%)" SPECS/pgtde.spec) && \
-		cp "SPECS/manifests/pgtde-$$version-vector-1.0.0.sources.sha256" SOURCES/
-	QA_RPATHS=3 ./build pgtde $(@:pgtde-%=%)
+babelfish: babelfish-17
+orioledb: orioledb-18
+orioledb-all: orioledb-18 orioledb-17 orioledb-16
+
+# In a disposable builder, use <product>-bundle to build and install the SDK
+# before compiling external components. Plain product targets build only the kernel.
+# Example: make -s kernel-inputs TARGETS="pgtde-19-bundle babelfish-19-bundle"
+.PHONY: kernel-inputs
+kernel-inputs:
+	@python3 SPECS/kernels/list-inputs.py $(TARGETS)
+
+private_kernels := pgtde-18 pgtde-19 orioledb-16 orioledb-17 orioledb-18 babelfish-17 babelfish-18 babelfish-19
+.PHONY: $(private_kernels) $(private_kernels:%=%-install-sdk) $(private_kernels:%=%-core) $(private_kernels:%=%-extensions) $(private_kernels:%=%-bundle) \
+        pgtde-18-tde pgtde-19-tde pgtde-18-contrib pgtde-19-contrib
+$(private_kernels): %: %-core
+$(private_kernels:%=%-core):
+	QA_RPATHS=3 ./build $(word 1,$(subst -, ,$@)) $(word 2,$(subst -, ,$@))
+
+pgtde-18-tde pgtde-19-tde pgtde-18-contrib pgtde-19-contrib:
+	QA_RPATHS=3 ./build pgtde-$(word 3,$(subst -, ,$@)) $(word 2,$(subst -, ,$@))
+pgtde-18-extensions: pgtde-18-tde pgtde-18-contrib
+pgtde-19-extensions: pgtde-19-tde pgtde-19-contrib
+orioledb-16-extensions orioledb-17-extensions orioledb-18-extensions:
+	QA_RPATHS=3 ./build orioledb-engine $(word 2,$(subst -, ,$@))
+babelfish-17-extensions babelfish-18-extensions babelfish-19-extensions:
+	QA_RPATHS=3 ./build babelfish-extensions $(word 2,$(subst -, ,$@))
+
+$(private_kernels:%=%-install-sdk): %-install-sdk:
+	bash SPECS/kernels/install-sdk.sh $*
+$(private_kernels:%=%-bundle): %-bundle: %-core
+	$(MAKE) $*-install-sdk
+	$(MAKE) $*-extensions
 
 agensgraph:
 	QA_RPATHS=3 rpmbuild -ba SPECS/agensgraph.spec
@@ -1457,20 +1485,6 @@ pgedge-15:
 
 antlr4:
 	rpmbuild -ba SPECS/antlr4-runtime413.spec
-
-babelfish: babelfish-17
-babelfish-17 babelfish-18 babelfish-19:
-	QA_RPATHS=3 ./build babelfish $(@:babelfish-%=%)
-
-orioledb: orioledb-18
-orioledb-18:
-	QA_RPATHS=3 ./build orioledb 18
-orioledb-17:
-	QA_RPATHS=3 ./build orioledb 17
-orioledb-16:
-	QA_RPATHS=3 ./build orioledb 16
-orioledb-all:
-	QA_RPATHS=3 ./build orioledb 18 17 16
 
 ###############################################################
 #                      Cloudberry Build                        #

@@ -1,0 +1,18 @@
+{
+  "orioledb-18": {"base":"postgresql-18.6.tar.gz","origin":"postgres-patches18_4.tar.gz","delta":"postgresql-18.6-orioledb-18_4.patch.gz","expected":"9f2f68679bf5030cf2c7dce86d3d1a9e25b6215c"},
+  "babelfish-19": {"base":"postgresql-19.0.tar.gz","origin":"babelfish-19-19.0-7.0.0~alpha1.tar.gz","subdir":"postgresql_modified_for_babelfish","delta":"postgresql-19.0-babelfish-7.0.0~alpha1.patch.gz"},
+  "pgtde-19": {"base":"postgresql-19.0.tar.gz","origin":"percona-postgresql-19.0.1.tar.gz","delta":"percona-postgresql-19.0.1.patch.gz","expected":"2504965aa5686e8317f7991c2616db3ae75b6e82"},
+  "pgtde-18-el8": {"base":"postgresql-18.6.tar.gz","origin":"percona-postgresql-18.6.tar.gz","delta":"percona-postgresql-18.6-el8.patch.gz"},
+  "pgtde-18": {"base":"postgresql-18.7.tar.gz","origin":"percona-postgresql-18.7.1.tar.gz","delta":"percona-postgresql-18.7.1.patch.gz"},
+  "orioledb-16": {"base":"postgresql-16.15.tar.gz","origin":"postgres-patches16_50.tar.gz","delta":"postgresql-16.15-orioledb-16_50.patch.gz","expected":"525e52e249fd3561ffda7e9f47cb48151608db60"},
+  "orioledb-17": {"base":"postgresql-17.11.tar.gz","origin":"postgres-patches17_23.tar.gz","delta":"postgresql-17.11-orioledb-17_23.patch.gz","expected":"5a26b63db4e1d237278bea32353ef77fd420b1a8"},
+  "babelfish-17": {"base":"postgresql-17.11.tar.gz","origin":"babelfish-17-17.11-5.7.0.tar.gz","subdir":"postgresql_modified_for_babelfish","delta":"postgresql-17.11-babelfish-5.7.0.patch.gz"},
+  "babelfish-18": {"base":"postgresql-18.6.tar.gz","origin":"babelfish-18-18.6-6.2.0.tar.gz","subdir":"postgresql_modified_for_babelfish","delta":"postgresql-18.6-babelfish-6.2.0.patch.gz"},
+  "orioledb-engine": {"origin":"orioledb-1.10.3.tar.gz","pair":["patches16_50","patches17_23","patches18_4"]},
+  "pgtde-18-tde": {"origin":"percona-pg_tde18-2.2.2.tar.gz"},
+  "pgtde-19-tde": {"origin":"percona-pg_tde19-2.3.0.tar.gz"},
+  "babelfish-17-extensions": {"origin":"babelfish-17-17.11-5.7.0.tar.gz","subdir":"babelfish_extensions","archive":"babelfish-extensions-5.7.0-pg17.tar.gz"},
+  "babelfish-18-extensions": {"origin":"babelfish-18-18.6-6.2.0.tar.gz","subdir":"babelfish_extensions","archive":"babelfish-extensions-6.2.0-pg18.tar.gz"},
+  "babelfish-19-extensions": {"base":"babelfish-extensions-a6e79da1.tar.gz","origin":"babelfish-19-19.0-7.0.0~alpha1.tar.gz","subdir":"babelfish_extensions","delta":"babelfish-extensions-7.0.0~alpha1.patch.gz"},
+  "pgtde-19-postgis": {"base":"postgis-3.7.0.tar.gz","origin":"percona-postgis-3.7.0.tar.gz","delta":"percona-postgis-3.7.0.patch.gz"}
+}

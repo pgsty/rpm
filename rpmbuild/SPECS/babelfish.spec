@@ -3,15 +3,15 @@
 %if 0%{?pgmajorversion} == 18
 %{!?pgversion:%global pgversion 18.6}
 %{!?bbfversion:%global bbfversion 6.2.0}
-%global bbf_release 3
+%global bbf_release 4
 %elif 0%{?pgmajorversion} == 19
 %{!?pgversion:%global pgversion 19.0}
 %{!?bbfversion:%global bbfversion 7.0.0~alpha1}
-%global bbf_release 1
+%global bbf_release 2
 %elif 0%{?pgmajorversion} == 17
 %{!?pgversion:%global pgversion 17.11}
 %{!?bbfversion:%global bbfversion 5.7.0}
-%global bbf_release 2
+%global bbf_release 3
 %else
 %{error:babelfish supports pgmajorversion 17, 18 or 19}
 %endif
@@ -20,21 +20,16 @@
 # Private PostgreSQL ABI under a fork prefix, not a system libpq provider.
 %global __provides_exclude_from ^%{pginstdir}/lib/.*\\.so.*$
 %global __requires_exclude ^(libecpg(_compat)?|libpgtypes|libpq|libpqwalreceiver)\\.so.*$
-%global buildstage %{_builddir}/%{name}-%{version}-stage
-# Rewrite __FILE__ strings while retaining paths for RPM debugsource extraction.
-%global bbf_prefix_map -fmacro-prefix-map=%{buildstage}=%{pginstdir} -fmacro-prefix-map=%{_builddir}/%{sname}-%{pgmajorversion}-%{sourceversion}=.
+%global bbf_prefix_map -fmacro-prefix-map=%{_builddir}/%{name}-%{version}=.
 
-Name:           %{sname}-%{pgmajorversion}
+Name:           %{sname}-%{pgmajorversion}-core
 Version:        %{bbfversion}
 Release:        %{bbf_release}PGSTY%{?dist}
-Summary:        Babelfish PostgreSQL kernel and core extensions for PG %{pgmajorversion}
+Summary:        Babelfish PostgreSQL %{pgmajorversion} server and native modules
 License:        Apache-2.0 AND PostgreSQL
 URL:            https://github.com/babelfish-for-postgresql
-Source0:        %{sname}-%{pgmajorversion}-%{sourceversion}.tar.gz
-%if 0%{?pgmajorversion} == 18
-Patch0:         babelfish-6.2.0-pg18-tds-tls.patch
-%endif
-
+Source0:        postgresql-%{pgversion}.tar.gz
+Source1:        postgresql-%{pgversion}-babelfish-%{bbfversion}.patch.gz
 BuildRequires:  glibc-devel, bison >= 2.3, flex >= 2.5.35, gettext >= 0.10.35
 BuildRequires:  gcc-c++, readline-devel, zlib-devel >= 1.0.4, clang, llvm
 BuildRequires:  clang-devel >= 19.0, llvm-devel >= 19.0
@@ -42,52 +37,35 @@ BuildRequires:  libselinux-devel >= 2.0.93, libxml2-devel, libxslt-devel, libuui
 BuildRequires:  lz4-devel, libzstd-devel, libicu-devel, openldap-devel, pam-devel, python3-devel, tcl-devel
 BuildRequires:  systemtap-sdt-devel, openssl-devel, systemd, systemd-devel
 BuildRequires:  perl, perl-ExtUtils-Embed, perl(FindBin)
-BuildRequires:  antlr4-runtime413-devel >= 4.13.2
-BuildRequires:  bison, flex, cmake
-%if 0%{?rhel} >= 10
-BuildRequires:  java-21-openjdk-headless
-%else
-BuildRequires:  java-17-openjdk-headless
-%endif
 Requires:       systemd, lz4-libs, libzstd >= 1.4.0, /sbin/ldconfig, libicu, openssl-libs >= 1.1.1k, libxml2, tzdata
-Requires:       antlr4-runtime413 >= 4.13.2
 Requires(pre):  shadow-utils
 
-%description
-Babelfish patched PostgreSQL %{pgmajorversion} kernel bundled with the core
-Babelfish extension payload:
-- babelfishpg_money
-- babelfishpg_common
-- babelfishpg_tsql
-- babelfishpg_tds
+Source90:       pg-source.py
+Source91:       pg-sources.json
+Source92:       split-sdk.sh
+BuildRequires:  git-core python3
+Conflicts:      babelfish-%{pgmajorversion} < %{version}-%{release}
 
-The package installs PostgreSQL binaries, libraries, headers, shared files,
-and Babelfish extensions under %{pginstdir}.
+%description
+Private PostgreSQL kernel for babelfish-%{pgmajorversion}. External modules use the matching SDK.
+
+%package -n babelfish-%{pgmajorversion}-devel
+Summary:        Server headers, static libraries and PGXS for babelfish-%{pgmajorversion}
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+Requires:       openssl-devel systemtap-sdt-devel
+Conflicts:      babelfish-%{pgmajorversion} < %{version}-%{release}
+
+%description -n babelfish-%{pgmajorversion}-devel
+Development files for external modules targeting babelfish-%{pgmajorversion}.
 
 %prep
-%setup -q -n %{sname}-%{pgmajorversion}-%{sourceversion}
-rm -rf buildsrc
-mkdir -p buildsrc/contrib
-cp -a postgresql_modified_for_babelfish/. buildsrc/
+%setup -q -T -c -n %{name}-%{version}
+python3 %{SOURCE90} babelfish-%{pgmajorversion} %{_sourcedir} .
 # Older source bundles rewrote the product name before packaging.
 display_version=$(printf '%s' '%{bbfversion}' | tr '~' '-')
-sed -E -i 's/(Babelfish|PostgreSQL) \$PG_VERSION on /PostgreSQL $PG_VERSION (Babelfish '"$display_version"') on /' buildsrc/configure buildsrc/configure.ac
-for ext in babelfishpg_money babelfishpg_common babelfishpg_tsql babelfishpg_tds; do
-  cp -a babelfish_extensions/contrib/$ext buildsrc/contrib/
-done
-%if 0%{?pgmajorversion} == 18
-cd buildsrc
-%patch -P 0 -p1
-cd ..
-%endif
-# Keep ANTLR off PGXS's bitcode list and out of CMake's inherited LDFLAGS.
-sed -i 's|^OBJS += antlr/libantlr_tsql.a$|SHLIB_LINK += antlr/libantlr_tsql.a\nSHLIB_PREREQS += antlr/libantlr_tsql.a|' \
-  buildsrc/contrib/babelfishpg_tsql/Makefile
-sed -i -e 's/Oid[[:space:]]*function_id;/Oid			function_id = InvalidOid;/' \
-  buildsrc/contrib/babelfishpg_tsql/src/procedures.c
+sed -E -i 's/(Babelfish|PostgreSQL) \$PG_VERSION on /PostgreSQL $PG_VERSION (Babelfish '"$display_version"') on /' configure configure.ac
 
 %build
-cd buildsrc
 %set_build_flags
 CFLAGS="${CFLAGS:-%optflags} %{bbf_prefix_map}"
 CFLAGS=`echo $CFLAGS | xargs -n 1 | grep -v ffast-math | xargs -n 100`
@@ -138,142 +116,26 @@ MAKELEVEL=0 %{__make} submake-generated-headers
 cd ../..
 MAKELEVEL=0 %{__make} %{?_smp_mflags} world-bin
 
-rm -rf %{buildstage}
-MAKELEVEL=0 %{__make} DESTDIR=%{buildstage} install-world-bin
-
-cat > bbf-pg_config <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-real="%{buildstage}%{pginstdir}/bin/pg_config"
-stage="%{buildstage}"
-prefix="%{pginstdir}"
-
-if [[ $# -ne 1 ]]; then
-  exec "${real}" "$@"
-fi
-
-case "$1" in
-  --bindir|--docdir|--htmldir|--includedir|--includedir-server|--sharedir|--sysconfdir|--pgxs)
-    out="$("${real}" "$1")"
-    case "${out}" in
-      "${prefix}"*) printf '%s%s\n' "${stage}" "${out}" ;;
-      *) printf '%s\n' "${out}" ;;
-    esac
-    ;;
-  --libdir|--pkglibdir)
-    out="$("${real}" "$1")"
-    case "${out}" in
-      "${stage}${prefix}"*) printf '%s%s\n' "${prefix}" "${out#"${stage}${prefix}"}" ;;
-      *) printf '%s\n' "${out}" ;;
-    esac
-    ;;
-  *) exec "${real}" "$1" ;;
-esac
-EOF
-chmod +x bbf-pg_config
-
-export PATH=$(pwd):%{buildstage}%{pginstdir}/bin:$PATH
-export PG_CONFIG=$(pwd)/bbf-pg_config
-export PG_SRC=$(pwd)
-export ANTLR4_JAVA_BIN=/usr/bin/java
-export ANTLR4_RUNTIME_LIB=-lantlr4-runtime
-export ANTLR4_RUNTIME_INCLUDE_DIR=%{_includedir}/antlr4-runtime
-export ANTLR4_RUNTIME_LIB_DIR=%{_libdir}
-export cmake=/usr/bin/cmake
-export PG_CXXFLAGS="${PG_CXXFLAGS:-} %{bbf_prefix_map} -Wno-error=overloaded-virtual"
-export PG_CFLAGS="${PG_CFLAGS:-} %{bbf_prefix_map} -Wno-error=date-time -Wno-error=stringop-overflow"
-export CFLAGS="$CFLAGS -Wno-error=date-time -Wno-error=stringop-overflow"
-
-sed -ri 's#SET \(MYDIR /usr/local/include/antlr4-runtime/\)#SET (MYDIR %{_includedir}/antlr4-runtime/)#' \
-  contrib/babelfishpg_tsql/antlr/CMakeLists.txt
-sed -ri 's#^export ANTLR4_RUNTIME_INCLUDE_DIR=.*#export ANTLR4_RUNTIME_INCLUDE_DIR=%{_includedir}/antlr4-runtime#' \
-  contrib/babelfishpg_tsql/Makefile
-sed -ri 's#^export ANTLR4_RUNTIME_LIB_DIR=.*#export ANTLR4_RUNTIME_LIB_DIR=%{_libdir}#' \
-  contrib/babelfishpg_tsql/Makefile
-
-# Replace the fault injection test object with a runtime stub. PGXS auto-discovers
-# all C files here, and PG18 links the test object into the main TDS module.
-cat > contrib/babelfishpg_tds/src/backend/fault_injection/fault_injection_stub.c <<'EOF'
-#include "postgres.h"
-#include "src/include/faultinjection.h"
-
-static void
-noop_fault(void *arg, int *num_occurrences)
-{
-	(void) arg;
-	if (num_occurrences != NULL && *num_occurrences > 0)
-		(*num_occurrences)--;
-}
-
-TEST_TYPE_LIST =
-{
-	{ TestType, "Test", NIL },
-	{ ParseHeaderType, "TDS request header", NIL },
-	{ PreParsingType, "TDS pre-parsing", NIL },
-	{ ParseRpcType, "TDS RPC Parsing", NIL },
-	{ PostParsingType, "TDS post-parsing", NIL },
-	{ InvalidType, "", NIL }
-};
-
-TEST_LIST =
-{
-	{ "noop_fault", TestType, 0, &noop_fault },
-	{ "", InvalidType, 0, NULL }
-};
-EOF
-if [ -f contrib/babelfishpg_tds/src/backend/fault_injection/fault_injection_tests.c ]; then
-  mv contrib/babelfishpg_tds/src/backend/fault_injection/fault_injection_tests.c \
-     contrib/babelfishpg_tds/src/backend/fault_injection/fault_injection_tests.c.disabled
-fi
-
-%{__make} -C contrib/babelfishpg_money %{?_smp_mflags}
-%{__make} -C contrib/babelfishpg_common %{?_smp_mflags}
-%{__make} -C contrib/babelfishpg_tds %{?_smp_mflags}
-%{__make} -C contrib/babelfishpg_tsql antlr/libantlr_tsql.a cmake=/usr/bin/cmake
-if [ ! -d contrib/babelfishpg_tsql/antlr/antlr4cpp_generated_src/TSqlLexer ]; then
-  mkdir -p contrib/babelfishpg_tsql/antlr/antlr4cpp_generated_src
-  cp -a contrib/babelfishpg_tsql/antlr/CMakeFiles/antlr_tsql.dir/antlr4cpp_generated_src/TSqlLexer \
-        contrib/babelfishpg_tsql/antlr/CMakeFiles/antlr_tsql.dir/antlr4cpp_generated_src/TSqlParser \
-        contrib/babelfishpg_tsql/antlr/antlr4cpp_generated_src/
-fi
-%{__make} -C contrib/babelfishpg_tsql cmake=/usr/bin/cmake
-
 %install
-%if 0%{?rhel} >= 10
-# Keep the private libpq RUNPATH and the standard libdir used by PL/Python.
 export QA_RPATHS=0x0003
-%endif
-%{__rm} -rf %{buildroot}
-cd buildsrc
-MAKELEVEL=0 %{__make} DESTDIR=%{buildroot} VERBOSE=1 %{?_smp_mflags} install-world-bin
+mkdir -p .parts/{runtime,sdk} %{buildroot}
+%{__make} DESTDIR="$PWD/.parts/runtime" %{?_smp_mflags} install-world-bin
+bash %{SOURCE92} .parts/runtime .parts/sdk %{pginstdir}
+for part in runtime sdk; do
+    cp -a .parts/$part/. %{buildroot}/
+    (cd .parts/$part && find usr ! -type d -printf '/%%p\n' | LC_ALL=C sort) > "$part.files"
+done
+(cd %{buildroot} && find .%{pginstdir} -type d -printf '%%p\n' | sed 's|^\.|%%dir |' | LC_ALL=C sort) >> runtime.files
 
-export PATH=$(pwd):%{buildstage}%{pginstdir}/bin:$PATH
-export PG_CONFIG=$(pwd)/bbf-pg_config
-export PG_SRC=$(pwd)
-export ANTLR4_JAVA_BIN=/usr/bin/java
-export ANTLR4_RUNTIME_LIB=-lantlr4-runtime
-export ANTLR4_RUNTIME_INCLUDE_DIR=%{_includedir}/antlr4-runtime
-export ANTLR4_RUNTIME_LIB_DIR=%{_libdir}
-export cmake=/usr/bin/cmake
+%check
+test -x %{buildroot}%{pginstdir}/bin/postgres
+test -s %{buildroot}%{pginstdir}/lib/postgresql/pgxs/src/makefiles/pgxs.mk
 
-%{__make} -C contrib/babelfishpg_money install DESTDIR=%{buildroot} \
-  pkglibdir=%{pginstdir}/lib/postgresql datadir=%{pginstdir}/share/postgresql
-%{__make} -C contrib/babelfishpg_common install DESTDIR=%{buildroot} \
-  pkglibdir=%{pginstdir}/lib/postgresql datadir=%{pginstdir}/share/postgresql
-%{__make} -C contrib/babelfishpg_tsql install DESTDIR=%{buildroot} \
-  pkglibdir=%{pginstdir}/lib/postgresql datadir=%{pginstdir}/share/postgresql
-%{__make} -C contrib/babelfishpg_tds install DESTDIR=%{buildroot} \
-  pkglibdir=%{pginstdir}/lib/postgresql datadir=%{pginstdir}/share/postgresql
+%files -f runtime.files
+%doc README*
+%license COPYRIGHT LICENSE.PostgreSQL
 
-%files
-%doc buildsrc/README.md
-%license buildsrc/COPYRIGHT
-%license buildsrc/LICENSE.PostgreSQL
-%{pginstdir}/lib/*
-%{pginstdir}/bin/*
-%{pginstdir}/share/*
-%{pginstdir}/include/*
-%doc %{pginstdir}/doc/*
+%files -n babelfish-%{pgmajorversion}-devel -f sdk.files
 
 %pre
 getent group postgres >/dev/null 2>&1 || groupadd -g 26 -r postgres >/dev/null 2>&1 || groupadd -r postgres >/dev/null 2>&1 || :
@@ -286,6 +148,9 @@ getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/
 /sbin/ldconfig
 
 %changelog
+* Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 7.0.0~alpha1-2PGSTY
+- Build the kernel and SDK from a verified PostgreSQL delta.
+
 * Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - %{version}-%{bbf_release}PGSTY
 - Report the PostgreSQL base and Babelfish version in the SQL banner
 %if 0%{?pgmajorversion} == 19

@@ -88,6 +88,8 @@ runuser -u postgres -- "${PGROOT}/bin/initdb" -D "${PRIMARY_DATA}" \
   printf "shared_preload_libraries = 'pg_tde,pgaudit,set_user,pg_stat_monitor,pg_stat_statements'\n"
   printf "compute_query_id = on\n"
   printf "wal_level = logical\n"
+  # Keep the checkpoint before the fork available to pg_rewind across shutdowns.
+  printf "wal_keep_size = '128MB'\n"
   printf "output_plugin_libraries = 'wal2json,test_decoding'\n"
   printf "max_wal_senders = 10\n"
   printf "max_replication_slots = 10\n"

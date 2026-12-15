@@ -24,34 +24,32 @@ for plugin in %{buildroot}%{pginstdir}/share/extension/pg_mooncake/%{duckdb_vers
 done
 
 Name:       %{sname}_%{pgmajorversion}
-Version:    0.3.4
+Version:    0.3.5
 Release:    1PGSTY%{?dist}
 Summary:    Real-time columnstore analytics in PostgreSQL
 License:    MIT AND BUSL-1.1
 URL:        https://github.com/pgsty/pg_mooncake
 Source0:    https://github.com/pgsty/pg_mooncake/releases/download/v%{version}/pg_mooncake-%{version}-source.tar.gz
-Patch0:     pg_mooncake-%{version}-pgrx-0.20.1.patch
 
 BuildRequires: postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires: cargo rust rustfmt clang-devel llvm-devel
 BuildRequires: gcc gcc-c++ make cmake >= 3.24 ninja-build git python3
 BuildRequires: pkgconfig openssl-devel libcurl-devel lz4-devel protobuf-compiler
 Requires:   postgresql%{pgmajorversion}-server
-Requires:   pg_duckdb_%{pgmajorversion} >= 1.2.1
+Requires:   pg_duckdb_%{pgmajorversion} >= 1.2.3
 
 %description
 pg_mooncake adds columnstore tables and real-time replication from PostgreSQL
 heap tables, using Moonlink and DuckDB execution. This PGSTY-maintained fork
-includes the Mooncake v0.0.5 scanner built for DuckDB 2.0.1.
+includes the Mooncake v0.0.6 scanner built for DuckDB 2.0.1.
 
 %prep
 %setup -q -n %{sname}-%{version}
-patch --batch --fuzz=0 -p1 < %{PATCH0}
-echo 'fdf880384b0133105be85cf14527809cb1a1b8a4ab4f7cb9d22464046a22cf23  Cargo.lock' | sha256sum -c -
+echo '68cd4c73cec3a2efbbc12fdc1fce45ab376a35751cfaa5f17592c8785167a9a0  Cargo.lock' | sha256sum -c -
 
 %build
 %set_build_flags
-export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.0}"
+export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.1}"
 export CARGO_PROFILE_RELEASE_DEBUG=2
 export CARGO_PROFILE_RELEASE_STRIP=none
 export CARGO_TARGET_DIR=%{cargo_target_dir}
@@ -98,6 +96,12 @@ done
 %{pginstdir}/share/extension/pg_mooncake/
 
 %changelog
+* Mon Dec 14 2026 Vonng <rh@vonng.com> - 0.3.5-1PGSTY
+- Require pg_duckdb 1.2.3 for PG19 dump compatibility and ship direct updates from 0.3.0 through 0.3.4
+- Ship scanner v0.0.6 with Moonlink v0.3.0-pgsty.3 to release the slot setup snapshot
+- Export mirrors with COPY TO, defer cleanup writes, and reject unvalidated domains
+- Use upstream pgrx 0.20.1 and verify the locked dependency graph without a downstream patch
+
 * Tue Nov 24 2026 Vonng <rh@vonng.com> - 0.3.4-1PGSTY
 - Require pg_duckdb 1.2.1 or newer and ship the direct upgrades from 0.3.0 through 0.3.3
 - Refresh the pgrx 0.20.1 patch for the upstream 0.3.4 source release

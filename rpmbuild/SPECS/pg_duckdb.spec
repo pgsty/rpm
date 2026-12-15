@@ -26,7 +26,7 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	1.2.2
+Version:	1.2.3
 Release:	1PGSTY%{?dist}
 Summary:	DuckDB-powered Postgres for high performance apps & analytics.
 License:	MIT
@@ -208,6 +208,10 @@ patchelf --set-rpath '$ORIGIN' %{buildroot}%{pginstdir}/lib/%{pname}.so
 %endif
 
 %changelog
+* Mon Dec 14 2026 Ruohang Feng <rh@vonng.com> - 1.2.3-1PGSTY
+- Package upstream 1.2.3 with DuckDB 2.0.1.
+- Install the upstream SQL update for foreign tables and duckdb.any_json.
+
 * Tue Nov 24 2026 Ruohang Feng <rh@vonng.com> - 1.2.2-1PGSTY
 - Package v1.2.2 with DuckDB 2.0.1 and the upstream 1.2.1 to 1.2.2 SQL update.
 - Cache the shared core and generated debug sources across PostgreSQL majors.

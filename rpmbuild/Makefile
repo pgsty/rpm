@@ -377,7 +377,7 @@ pg_parquet:			# rust pgrx 0.20.1
 	./build pg_parquet 15 16 17 18 19
 
 pg_ducklake:             # EL9+ only: EL8/GCC8 filesystem support is unverified
-	./build pg_ducklake 15 16 17 18
+	./build pg_ducklake 15 16 17 18 19
 
 # pg_fkpart
 pg_kpart:

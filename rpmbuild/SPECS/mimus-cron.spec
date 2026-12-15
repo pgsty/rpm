@@ -1,16 +1,16 @@
 %global component cron
-%global kernel_evr 19.0.1-2PGSTY%{?dist}
+%global kernel_evr 19.0.2-10PGSTY%{?dist}
 %define _build_id_links none
 %global __provides_exclude_from ^/usr/mimus-19/lib/.*\.so.*$
 %global __requires_exclude ^(libpq|pg_documentdb[a-z_]*|libpgtypes|libecpg(_compat)?)\.so.*$
 
 Name:           mimus-19-%{component}
 Version:        1.6.8
-Release:        2PGSTY%{?dist}
+Release:        10PGSTY%{?dist}
 Summary:        Job scheduling with pg_cron for Mimus 19
 License:        PostgreSQL
 URL:            https://github.com/citusdata/pg_cron
-Source0:        mimus-pg_cron-1.6.8.tar.gz
+Source0:        pg_cron-1.6.8.tar.gz
 Source90:       mimus-extension.sh
 Source91:       mimus-19.sources.lock
 ExclusiveArch:  x86_64 aarch64
@@ -38,6 +38,24 @@ test -s "%{buildroot}$(/usr/mimus-19/bin/pg_config --pkglibdir)/pg_cron.so"
 /usr/mimus-19
 
 %changelog
+* Mon Dec 14 2026 Ruohang Feng <rh@vonng.com> - 1.6.8-10PGSTY
+- Rebuild against the Mimus 19.0.2-10PGSTY SDK.
+
+* Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 1.6.8-7PGSTY
+- Rebuild against the released Mimus 19.0.1-7PGSTY SDK.
+
+* Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 1.6.8-6PGSTY
+- Use the shared pg_cron 1.6.8 archive for the r7 SDK.
+
+* Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 1.6.8-5PGSTY
+- Rebuild the r6 release set with the matching 19.0.1-5PGSTY SDK.
+
+* Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 1.6.8-4PGSTY
+- Build the r6 component against the matching Mimus 19.0.1-4PGSTY SDK.
+
+* Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 1.6.8-3PGSTY
+- Rebuild against the Mimus 19.0.1-3PGSTY SDK.
+
 * Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 1.6.8-2PGSTY
 - Rebuild against the Mimus 19.0.1-2PGSTY SDK.
 

@@ -216,6 +216,9 @@ pg_vectorsearch:  # upstream alpha, PostgreSQL 18/19 validated
 pg_turbovec:	# rust pgrx 0.20.1
 	./build pg_turbovec 15 16 17 18 19
 
+pg_pinecone:	# rust pgrx 0.20.1, requires pgvector
+	./build pg_pinecone 17 18 19
+
 pg_vectorize:	# rust pgrx 0.20.1; SQL extension 0.23.0
 	./build pg_vectorize 15 16 17 18 19
 
@@ -1528,7 +1531,7 @@ rm-srpm:
 	pgrx0191 pgrx0192 pgrx0193 pgrx0200 pgrx0201 rust1 rust2 rust3 rust4 rust5 rust6 rust7 rust8 rust9 rust10 rust11 time haproxy redis valkey timescaledb \
 	timescaledb_toolkit pg_timeseries periods temporal_tables emaj pg_task pg_later pg_background address_standardizer postgis_tiger_geocoder \
 	pg_when pg_stl cron_utils q3c qdgc geoip pg_polyline pg_eviltransform pg_geohash pghydro pg_tzf pgvector \
-	vchord pgvectorscale pg_vectorsearch pg_vectorize pg_similarity pg_rrf smlar pg_summarize pg_tiktoken pg_tiktoken_c pg4ml \
+	vchord pgvectorscale pg_vectorsearch pg_pinecone pg_vectorize pg_similarity pg_rrf smlar pg_summarize pg_tiktoken pg_tiktoken_c pg4ml \
 	pgml pgmnemo pg_search groonga pgroonga pg_bigm scws scws-install zhparser pg_cjk_parser pg_jieba pg_bestmatch vchord_bm25 \
 	pg_tokenizer pg_biscuit pg_textsearch pg_fts textsearch_intl pg_icu_parser acdat pg_pinyin pg_kazsearch psql_bm25s hunspell \
 	citus hydra pg_duckdb \

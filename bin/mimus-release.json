@@ -1,0 +1,14 @@
+{
+  "kernel": {
+    "tag": "v19.0.2",
+    "commit": "2b12cab18309d6dd10b720d29446e7319ef56e56",
+    "build_digests_sha256": "892006cbe1662aeaea14fd3d83e1b8eb8ff3e35791ecfee9bcc84a163e056599"
+  },
+  "pg_mysql": {
+    "tag": "1.0",
+    "commit": "56b7dcb6d0ecdc2ded3eddd0aab1a8590406dc76",
+    "tree": "ff5755dab978efcecc591851d609d10f797a3cd8",
+    "archive": "pg_mysql-1.0.tar.gz",
+    "sha256": "be158855eb644af94130bf82657b727f5538de67e371fba87fd2858136ba363e"
+  }
+}

@@ -13,6 +13,7 @@
   "pgtde-18-tde": {"origin":"percona-pg_tde18-2.2.2.tar.gz"},
   "pgtde-19-tde": {"origin":"percona-pg_tde19-2.3.0.tar.gz"},
   "mimus-19-pgtde": {"base":"percona-pg_tde19-2.3.0.tar.gz","origin":"mimus-19.0.1-r7-pg_tde.tgz","kmip":"mimus-19.0.1-r6-kmip.tgz","delta":"mimus-19.0.1-r7-pg_tde.patch.gz","expected":"80c6eaeec31faeb9e66b0a8c0a316f394c81e1e7"},
+  "mimus-19-spock": {"base":"spock-5.0.15.tar.gz","origin":"mimus-19.0.1-r7-spock.tgz","delta":"mimus-19.0.1-r7-spock.patch.gz","expected":"91a1e1a44400e054dbe3b9e99be7aa66b406bd6f"},
   "babelfish-17-extensions": {"origin":"babelfish-17-17.11-5.7.0.tar.gz","subdir":"babelfish_extensions","archive":"babelfish-extensions-5.7.0-pg17.tar.gz"},
   "babelfish-18-extensions": {"origin":"babelfish-18-18.6-6.2.0.tar.gz","subdir":"babelfish_extensions","archive":"babelfish-extensions-6.2.0-pg18.tar.gz"},
   "babelfish-19-extensions": {"base":"babelfish-extensions-a6e79da1.tar.gz","origin":"babelfish-19-19.0-7.0.0~alpha1.tar.gz","subdir":"babelfish_extensions","delta":"babelfish-extensions-7.0.0~alpha1.patch.gz"},

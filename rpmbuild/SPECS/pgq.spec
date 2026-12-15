@@ -6,13 +6,13 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        3.5.2
+Version:        3.5.3
 Release:        1PGSTY%{?dist}
 Summary:        Generic queue for PostgreSQL
 License:        ISC
 URL:            https://github.com/pgq/pgq
-Source0:        pgq-3.5.2.tar.gz
-# https://github.com/pgq/pgq/releases/tag/v3.5.2
+Source0:        pgq-3.5.3.tar.gz
+# https://github.com/pgq/pgq/releases/tag/v3.5.3
 
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:  gcc make python3
@@ -30,7 +30,7 @@ BuildRequires:  llvm-devel >= 19.0 clang-devel >= 19.0
 PgQ provides transactional queueing and event processing in PostgreSQL.
 
 %prep
-%setup -q -n pgq-3.5.2
+%setup -q -n pgq-3.5.3
 
 %build
 PATH=%{pginstdir}/bin:$PATH %{__make} %{?_smp_mflags}  %{with_llvm_arg}
@@ -53,5 +53,8 @@ rm -rf %{buildroot}%{pginstdir}/doc/extension
 %endif
 
 %changelog
+* Tue Dec 15 2026 Ruohang Feng <rh@vonng.com> - 3.5.3-1PGSTY
+- Update to upstream security release 3.5.3.
+
 * Thu Nov 05 2026 Vonng <rh@vonng.com> - 3.5.2-1PGSTY
 - Add the upstream 3.5.2 package for PostgreSQL 14 through 18

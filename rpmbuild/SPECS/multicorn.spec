@@ -25,7 +25,10 @@ Version:        3.2
 Release:        1PGSTY%{?dist}
 Summary:        Python foreign data wrappers for PostgreSQL %{pgmajorversion}
 License:        PostgreSQL
-URL:            https://github.com/pgsql-io/multicorn2
+URL:            https://github.com/ShaheedHaque/multicorn2/tree/91d26f01a3ab6da47770fe1a530d184e7ebe11ee
+# Original upstream: https://github.com/pgsql-io/multicorn2
+# Matching source tree (archive root differs):
+# https://github.com/ShaheedHaque/multicorn2/archive/91d26f01a3ab6da47770fe1a530d184e7ebe11ee.tar.gz
 Source0:        %{sname}-%{version}.tar.gz
 Patch0:         multicorn-3.2-pg19-python.patch
 

@@ -69,7 +69,7 @@
 # https://bugzilla.redhat.com/show_bug.cgi?id=1490492
 
 Name:		%{sname}313
-Version:	3.13.3
+Version:	3.13.4
 Release:        1PGSTY%{?dist}
 Summary:	GIS file format library
 License:	MIT
@@ -529,6 +529,9 @@ done
 %endif
 
 %changelog
+* Tue Dec 15 2026 Ruohang Feng <rh@vonng.com> - 3.13.4-1PGSTY
+- Update to 3.13.4 using the repacked PGDG source archive.
+
 * Sun Oct 04 2026 Ruohang Feng <rh@vonng.com> - 3.13.3-1PGSTY
 - Preserve the real Python egg-info directory name and dependency metadata.
 - Import the PGDG GIS packaging for PGSTY.

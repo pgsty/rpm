@@ -20,14 +20,17 @@
 %endif
 
 Name:		groonga
-Version:	16.1.8
-Release:	2PGSTY%{?dist}
+Version:	16.1.9
+Release:	1PGSTY%{?dist}
 Summary:	An Embeddable Fulltext Search Engine
 
 Group:		Applications/Text
 License:	LGPLv2
 URL:		https://groonga.org/
-Source0:	https://packages.groonga.org/source/groonga/groonga-%{version}.tar.gz
+# Upstream v16.1.9 release-source, Package workflow run 49212448904.
+# https://github.com/groonga/groonga/actions/runs/49212448904/artifacts/16717558172
+# The tag archive lacks the bundled sources needed for an offline build.
+Source0:	groonga-%{version}.tar.gz
 
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-%(%{__id_u} -n)
 BuildRequires:	cmake >= 3.22
@@ -238,8 +241,10 @@ Munin plugins for Groonga
 %endif
 
 %prep
-#% define optflags -O0
+echo "2b6e3e4fe5f796c2a3aa5289c66f08de3ffd534ff9291bcd6df46582e5819f8f  %{SOURCE0}" | sha256sum -c -
 %setup -q
+# Upstream ships Finder metadata in the vendored RapidJSON tests.
+rm -f vendor/rapidjson-1.1.0/bin/jsonschema/{remotes,tests,tests/draft4}/.DS_Store
 
 %build
 %if 0%{?rhel} == 8
@@ -542,6 +547,9 @@ done
 %endif
 
 %changelog
+* Tue Dec 15 2026 Ruohang Feng <rh@vonng.com> - 16.1.9-1PGSTY
+- Build the upstream 16.1.9 distribution with Arrow Compute 26.0.1.
+
 * Fri Dec 11 2026 Ruohang Feng <rh@vonng.com> - 16.1.8-2PGSTY
 - Rebuild against Apache Arrow and Arrow Compute 26.0.1 and check both SONAMEs.
 

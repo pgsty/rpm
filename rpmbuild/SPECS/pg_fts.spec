@@ -23,14 +23,19 @@
 %global with_llvm_arg with_llvm=no
 %endif
 
+%if 0%{?rhel} >= 10
+# EL10 rejects the unused PostgreSQL library RUNPATH added by PGXS.
+%global pgxs_rpath_arg enable_rpath=no
+%endif
+
 Name:		%{sname}_%{pgmajorversion}
-Version:	1.18.6
+Version:	1.18.7
 Release:	1PGSTY%{?dist}
 Summary:	Full-text search with BM25 ranking for PostgreSQL
 License:	PostgreSQL AND MIT
 URL:		https://codeberg.org/gregburd/pg_fts
 Source0:	%{sname}-%{version}.tar.gz
-#           https://codeberg.org/gregburd/pg_fts/archive/v1.18.6.tar.gz
+#           https://codeberg.org/gregburd/pg_fts/archive/v1.18.7.tar.gz
 # Repacked with GNU tar to use a versioned archive root.
 
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
@@ -50,11 +55,11 @@ access method, and boolean, phrase, NEAR, prefix, fuzzy, and regex queries.
 %setup -q -n %{sname}-%{version}
 
 %build
-PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} LLVM_BINPATH=%{llvm_binpath} %{?_smp_mflags}
+PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?pgxs_rpath_arg} LLVM_BINPATH=%{llvm_binpath} %{?_smp_mflags}
 
 %install
 %{__rm} -rf %{buildroot}
-PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} LLVM_BINPATH=%{llvm_binpath} %{?_smp_mflags} install DESTDIR=%{buildroot}
+PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?pgxs_rpath_arg} LLVM_BINPATH=%{llvm_binpath} %{?_smp_mflags} install DESTDIR=%{buildroot}
 
 %files
 %license LICENSE
@@ -68,6 +73,10 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} LLVM_BINPATH=%{llvm_binpa
 %endif
 
 %changelog
+* Mon Dec 14 2026 Ruohang Feng <rh@vonng.com> - 1.18.7-1PGSTY
+- Update to 1.18.7 with bundled sparsemap 5.10.0.
+- Omit the unused PGXS RUNPATH on EL10.
+
 * Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 1.18.6-1PGSTY
 - Update to upstream 1.18.6.
 

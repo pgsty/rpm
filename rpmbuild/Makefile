@@ -1404,7 +1404,8 @@ neon:
 	rpmbuild -ba SPECS/neon.spec
 
 pg_adhoc:
-	./build pg_adhoc 18 19
+	# Both builds have the same package name. Ship the PG19 build once.
+	./build pg_adhoc 19
 pg_filedump: pg_adhoc
 
 ###############################################################

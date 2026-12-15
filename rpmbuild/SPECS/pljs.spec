@@ -22,14 +22,19 @@
 %global with_llvm_arg with_llvm=no
 %endif
 
+%if 0%{?rhel} >= 10
+# EL10 rejects the unused PostgreSQL library RUNPATH added by PGXS.
+%global pgxs_rpath_arg enable_rpath=no
+%endif
+
 Name:		%{sname}_%{pgmajorversion}
-Version:	1.0.6
+Version:	1.0.7
 Release:	1PGSTY%{?dist}
 Summary:	Trusted JavaScript Language Extension for PostgreSQL
 License:	PostgreSQL AND MIT
 URL:		https://github.com/plv8/%{sname}
 Source0:	%{sname}-%{version}.tar.gz
-#           https://api.pgxn.org/dist/pljs/1.0.6/pljs-1.0.6.zip
+#           https://api.pgxn.org/dist/pljs/1.0.7/pljs-1.0.7.zip
 
 BuildRequires:	patch
 BuildRequires:	postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
@@ -47,20 +52,16 @@ PLJS can be used for stored procedures, triggers, and more.
 
 %prep
 %setup -q -n %{sname}-%{version}
-
-# The PGXN bundle includes an unpatched QuickJS source tree.
-patch --fuzz=0 -p1 < patches/01-shared-lib-build
-patch --fuzz=0 -p1 < patches/02-unicode-conflict
 cp -p deps/quickjs/LICENSE LICENSE.quickjs
 
 %build
 %set_build_flags
-%{__make} -C deps/quickjs %{?_smp_mflags} libquickjs.a
-PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags}
+# The upstream stamp applies the bundled patches before building QuickJS.
+PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?pgxs_rpath_arg} %{?_smp_mflags}
 
 %install
 %{__rm} -rf %{buildroot}
-PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} install DESTDIR=%{buildroot}
+PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?pgxs_rpath_arg} %{?_smp_mflags} install DESTDIR=%{buildroot}
 
 %files
 %license LICENSE LICENSE.quickjs
@@ -74,6 +75,10 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags} install D
 %endif
 
 %changelog
+* Mon Dec 14 2026 Ruohang Feng <rh@vonng.com> - 1.0.7-1PGSTY
+- Update to 1.0.7 and let upstream apply all three bundled QuickJS patches.
+- Omit the unused PGXS RUNPATH on EL10.
+
 * Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 1.0.6-1PGSTY
 - Update to 1.0.6 and enable PostgreSQL 19.
 - Apply the two bundled upstream QuickJS patches to the PGXN sources.

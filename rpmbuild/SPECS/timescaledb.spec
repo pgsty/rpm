@@ -1,13 +1,19 @@
 %global sname timescaledb
 %global pginstdir /usr/pgsql-%{pgmajorversion}
 
-%if 0%{?pgmajorversion} < 16 || 0%{?pgmajorversion} > 19
-%{error:timescaledb 2.32.3 is packaged for PostgreSQL 16 through 19}
+%if 0%{?pgmajorversion} < 15 || 0%{?pgmajorversion} > 19
+%{error:timescaledb is packaged for PostgreSQL 15 through 19}
 %endif
 
 Summary:	PostgreSQL based time-series database
 Name:		%{sname}-tsl_%{pgmajorversion}
+# PostgreSQL 15 stays on the 2.28 maintenance branch.
+%if 0%{?pgmajorversion} == 15
+Version:	2.28.5
+%global pg_min_version 15.20
+%else
 Version:	2.32.3
+%endif
 Release:        1PGSTY%{?dist}
 License:	Apache-2.0 AND LicenseRef-Timescale AND PostgreSQL
 Source0:	%{sname}-%{version}.tar.gz
@@ -73,6 +79,9 @@ rm -rf %{buildroot}%{pginstdir}/lib/pgxs/src/test/perl/
 %{pginstdir}/share/extension/%{sname}.control
 
 %changelog
+* Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 2.28.5-1PGSTY
+- Update the PostgreSQL 15 branch to 2.28.5 to fix scheduled jobs on 15.20.
+
 * Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 2.32.3-1PGSTY
 - Update to upstream 2.32.3.
 - Enable experimental support for PostgreSQL 19 only.

@@ -1,3 +1,5 @@
+# Use --with spatial_only to add PostGIS support to an existing lake release.
+%bcond_with spatial_only
 %global _build_id_links none
 %global pname pg_lake
 %global sname pg_lake
@@ -12,7 +14,7 @@
 # /usr/pgsql-NN paths; retain ELF build-id notes but do not package the links.
 
 %if 0%{?rhel} && 0%{?rhel} < 9
-%{error:pg_lake 3.7.4 requires EL9 or later because its DuckDB build requires system OpenSSL 3}
+%{error:pg_lake 3.7.5 requires EL9 or later because its DuckDB build requires system OpenSSL 3}
 %endif
 
 # The bundled runtimes are private implementation details.  Do not let their
@@ -22,7 +24,7 @@
 %global __requires_exclude ^(libduckdb\\.so|libavro\\.so\\.24).*$
 
 %if 0%{?pgmajorversion} < 16 || 0%{?pgmajorversion} > 19
-%{error:pg_lake 3.7.4 only supports PostgreSQL 16 through 19}
+%{error:pg_lake 3.7.5 only supports PostgreSQL 16 through 19}
 %endif
 
 %{!?llvm:%global llvm 1}
@@ -33,11 +35,19 @@
 %global with_llvm_arg with_llvm=no
 %endif
 
+%if %{with spatial_only}
+# Give a standalone build its own SRPM and debugsource package. It does
+# not contain the debug sources for the existing lake installation.
+Name:           pg_lake_spatial_%{pgmajorversion}
+%else
 Name:           %{sname}_%{pgmajorversion}
-Version:        3.7.4
-Release:	1PGSTY%{?dist}
+%endif
+Version:        3.7.5
+Release:        1PGSTY%{?dist}
+%if %{without spatial_only}
 Summary:        PostgreSQL lakehouse extensions powered by DuckDB
 License:        Apache-2.0 AND MIT AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ICU AND ISC AND PostgreSQL AND Unicode-3.0 AND Zlib AND curl AND OpenSSL AND LicenseRef-TPC-EULA-2.2
+%endif
 URL:            https://github.com/Snowflake-Labs/pg_lake
 # Repacked upstream release with the pinned Avro, DuckDB, and duckdb-postgres
 # submodules required by the build.
@@ -47,14 +57,16 @@ Patch0:         pg_lake-3.7.0-packaging.patch
 Patch2:         pg_lake-3.7.0-s3-odr.patch
 
 BuildRequires:  postgresql%{pgmajorversion}-devel
+BuildRequires:  pgdg-srpm-macros >= 1.0.27
+BuildRequires:  gcc make patch patchelf binutils
+%if %{without spatial_only}
 %if 0%{?pgmajorversion} >= 19
 # PG19 splits the frontend support archives used by pgduck_server from -devel.
 BuildRequires:  postgresql%{pgmajorversion}-static
 %endif
-BuildRequires:  pgdg-srpm-macros >= 1.0.27
-BuildRequires:  autoconf automake binutils bison ca-certificates cmake curl
-BuildRequires:  diffutils file flex gcc gcc-c++ git jq libtool make sed ccache
-BuildRequires:  ninja-build patch patchelf perl python3 unzip which zip
+BuildRequires:  autoconf automake bison ca-certificates cmake curl
+BuildRequires:  diffutils file flex gcc-c++ git jq libtool sed ccache
+BuildRequires:  ninja-build perl python3 unzip which zip
 BuildRequires:  pkgconf-pkg-config
 BuildRequires:  jansson-devel krb5-devel libcurl-devel libselinux-devel
 BuildRequires:  libxml2-devel libxslt-devel lz4-devel libzstd-devel
@@ -65,18 +77,16 @@ BuildRequires:  zlib-ng-compat-devel
 %else
 BuildRequires:  zlib-devel
 %endif
+%endif
 %if %llvm
 BuildRequires:	llvm-devel >= 19.0
 BuildRequires:	clang-devel >= 19.0
-%if 0%{?rhel} == 9
-# Earlier EL9 PGDG builds record llvm21/bin in PGXS.
-BuildRequires:  llvm21 clang21
-%elif 0%{?rhel} == 10
-# PGDG PG16-19 select LLVM 21 on EL10 even when the system defaults to 22.
-BuildRequires:  %{_libdir}/llvm21/bin/clang %{_libdir}/llvm21/bin/llvm-lto
+%if %{with spatial_only}
+%global with_llvm_arg LLVM_BINPATH=%{_bindir}
 %endif
 %endif
 
+%if %{without spatial_only}
 Requires:       postgresql%{pgmajorversion}-server
 Requires:       postgresql%{pgmajorversion}-contrib
 Suggests:       awscli2
@@ -92,11 +102,23 @@ be installed for the same PostgreSQL major without a file collision. Before
 use, add pg_extension_base to shared_preload_libraries and start the versioned
 pgduck_server binary. Its first start may download the DuckDB spatial extension.
 
+%package -n pg_lake_spatial_%{pgmajorversion}
+%endif
+Summary:        Geospatial file access for pg_lake with PostGIS
+License:        Apache-2.0
+Requires:       %{sname}_%{pgmajorversion}%{?_isa} = %{version}
+Requires:       postgis3_%{pgmajorversion}
+
+%description -n pg_lake_spatial_%{pgmajorversion}
+Use PostGIS geometry types and push spatial queries down to pgduck_server.
+The server must have its matching DuckDB spatial extension available.
+
 %prep
 %autosetup -N -n %{sname}-%{version}
 patch -p1 --fuzz=0 < %{PATCH0}
 patch -p1 --fuzz=0 < %{PATCH2}
 
+%if %{without spatial_only}
 rm -rf .rpm-licenses
 mkdir -p .rpm-licenses
 cp LICENSE .rpm-licenses/pg_lake-LICENSE
@@ -117,9 +139,11 @@ done
 # The vendored miniz license is text despite its executable source mode and
 # CRLF line endings. Normalize the packaged documentation only.
 sed -i 's/\r$//' .rpm-licenses/duckdb-third_party-miniz-LICENSE
+%endif
 
 %build
 %set_build_flags
+%if %{without spatial_only}
 # Preserve distribution debug and hardening flags in all bundled dependencies.
 VCPKG_ROOT="$HOME/.cache/pg_lake/vcpkg-%{vcpkg_version}"
 # Key the vcpkg binary cache by the build flags so that a flag change never
@@ -160,10 +184,12 @@ find duckdb_pglake/vcpkg_installed -path '*/share/*/copyright' -type f -print | 
     case "$component" in vcpkg-cmake|vcpkg-cmake-config) continue ;; esac
     cp "$license" ".rpm-licenses/vcpkg-$component-copyright"
 done
+%endif
 
 %install
 rm -rf %{buildroot}
 %set_build_flags
+%if %{without spatial_only}
 mkdir -p %{buildroot}%{pginstdir}/lib %{buildroot}%{pginstdir}/include
 
 VCPKG_ROOT="$HOME/.cache/pg_lake/vcpkg-%{vcpkg_version}"
@@ -265,8 +291,20 @@ find duckdb_pglake/build -path '*/_deps/*_extension_fc-src/*' -type f \( -iname 
     cp "$license" ".rpm-licenses/$component-$(basename "$license")"
 done
 find .rpm-licenses -type f -exec chmod 0644 {} +
+%endif
+
+# The upstream top-level spatial target also rebuilds the entire lake stack.
+# Its PGXS subdirectory needs only PostgreSQL headers and shared.mk.
+%{__make} -C pg_lake_spatial %{with_llvm_arg} \
+    PG_CONFIG=%{pginstdir}/bin/pg_config CLANG='$(LLVM_BINPATH)/clang' \
+    DESTDIR=%{buildroot} install
+patchelf --remove-rpath %{buildroot}%{pginstdir}/lib/pg_lake_spatial.so
 
 %check
+spatial=%{buildroot}%{pginstdir}/lib/pg_lake_spatial.so
+test -s "$spatial"
+test -z "$(patchelf --print-rpath "$spatial")"
+%if %{without spatial_only}
 private=%{buildroot}%{pginstdir}/lib/pg_lake
 server=%{buildroot}%{pginstdir}/bin/pgduck_server
 iceberg=%{buildroot}%{pginstdir}/lib/pg_lake_iceberg.so
@@ -363,9 +401,29 @@ test "$(readlink -f "$avro_resolved")" = "$(readlink -f "$private/libavro.so.24"
 
 %if %llvm
 %{pginstdir}/lib/bitcode/*
+%exclude %{pginstdir}/lib/bitcode/pg_lake_spatial/
+%exclude %{pginstdir}/lib/bitcode/pg_lake_spatial.index.bc
+%endif
+%endif
+
+%files -n pg_lake_spatial_%{pgmajorversion}
+%license LICENSE
+%{pginstdir}/lib/pg_lake_spatial.so
+%{pginstdir}/share/extension/pg_lake_spatial.control
+%{pginstdir}/share/extension/pg_lake_spatial--*.sql
+%if %llvm
+%{pginstdir}/lib/bitcode/pg_lake_spatial/
+%{pginstdir}/lib/bitcode/pg_lake_spatial.index.bc
 %endif
 
 %changelog
+* Tue Dec 15 2026 Ruohang Feng <rh@vonng.com> - 3.7.5-1PGSTY
+- Update to 3.7.5 with upstream permission checks and compaction fixes.
+- Use the LLVM toolchain selected by the installed PGXS.
+
+* Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 3.7.4-2PGSTY
+- Ship pg_lake_spatial as an optional PostGIS-dependent subpackage.
+
 * Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 3.7.4-1PGSTY
 - Update to upstream 3.7.4 with the pinned DuckDB and Avro sources.
 

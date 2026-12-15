@@ -1,4 +1,5 @@
 {
+  "mimus-19": {"base":"postgresql-19.0.tar.gz","origin":"mimus-19.0.2.tar.gz","delta":"mimus-19.0.2.patch.gz","published_delta":"185120cd1f178d0a6435949d0550e42dc7fa151ce56fc6ebeb2e0dc2337df866","expected":"3d6f51aa6baf9349965d7595e754761f70adc645"},
   "orioledb-18": {"base":"postgresql-18.6.tar.gz","origin":"postgres-patches18_4.tar.gz","delta":"postgresql-18.6-orioledb-18_4.patch.gz","expected":"9f2f68679bf5030cf2c7dce86d3d1a9e25b6215c"},
   "babelfish-19": {"base":"postgresql-19.0.tar.gz","origin":"babelfish-19-19.0-7.0.0~alpha1.tar.gz","subdir":"postgresql_modified_for_babelfish","delta":"postgresql-19.0-babelfish-7.0.0~alpha1.patch.gz"},
   "pgtde-19": {"base":"postgresql-19.0.tar.gz","origin":"percona-postgresql-19.0.2.tar.gz","delta":"percona-postgresql-19.0.2.patch.gz","expected":"2504965aa5686e8317f7991c2616db3ae75b6e82"},

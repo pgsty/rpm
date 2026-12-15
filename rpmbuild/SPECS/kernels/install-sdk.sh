@@ -6,6 +6,7 @@ version=$(rpmspec -q --srpm --qf '%{VERSION}-%{RELEASE}' --define "pgmajorversio
 arch=$(uname -m)
 files=()
 names=("$product-core" "$product-devel")
+if [[ $product == mimus-19 ]]; then names=("$product" "$product-devel" "$product-contrib"); fi
 for part in "${names[@]}"; do
     file="RPMS/$arch/$part-$version.$arch.rpm"
     test -s "$file"

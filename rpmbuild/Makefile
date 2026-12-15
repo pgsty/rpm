@@ -1439,7 +1439,7 @@ orioledb-all: orioledb-18 orioledb-17 orioledb-16
 
 # In a disposable builder, use <product>-bundle to build and install the SDK
 # before compiling external components. Plain product targets build only the kernel.
-# Example: make -s kernel-inputs TARGETS="pgtde-19-bundle babelfish-19-bundle"
+# Example: make -s kernel-inputs TARGETS="pgtde-19-bundle mimus-19-pgtde"
 .PHONY: kernel-inputs
 kernel-inputs:
 	@python3 SPECS/kernels/list-inputs.py $(TARGETS)
@@ -1651,7 +1651,15 @@ mimus_components := mimus-19-pgtde mimus-19-mysql mimus-19-babelfish mimus-19-sp
 	mimus-19-vector mimus-19-wal2json mimus-19-cron mimus-19-lolor \
 	mimus-19-snowflake mimus-19-pgaudit mimus-19-pg-stat-monitor mimus-19-set-user \
 	mimus-19-credcheck
-.PHONY: mimus-19 mimus-19-extensions $(mimus_components)
+.PHONY: mimus-19 mimus-19-core mimus-19-install-sdk mimus-19-bundle mimus-19-extensions $(mimus_components)
+mimus-19-core: mimus-19
+mimus-19-install-sdk:
+	bash SPECS/kernels/install-sdk.sh mimus-19
+
+mimus-19-bundle: mimus-19-core
+	$(MAKE) mimus-19-install-sdk
+	$(MAKE) mimus-19-extensions
+
 mimus-19-extensions: $(mimus_components)
 
 mimus-19:

@@ -5,6 +5,7 @@ import gzip
 import json
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import tempfile
 
@@ -12,7 +13,7 @@ common = runpy.run_path(str(Path(__file__).resolve().parents[1] / "rpmbuild/SPEC
 digest, tree, unpack, replay = (common[k] for k in ("digest", "tree", "unpack", "replay"))
 
 
-def patch(base, target, dest):
+def patch(base, target, dest, *, kmip=None):
     # Use a private, disposable git object directory. Never stage inside a checkout.
     repo = base.parent / "objects.git"
     subprocess.run(["git", "init", "-q", "--bare", str(repo)], check=True)
@@ -25,6 +26,16 @@ def patch(base, target, dest):
         git(folder, "add", "--force", "--all", ".")
         return git(folder, "write-tree").decode().strip()
     left, right = snapshot(base), snapshot(target)
+    if kmip:
+        # Mimus records a gitlink in its maintenance tree. The distributed
+        # source and the diff below must instead contain the actual files.
+        path = "subprojects/libkmip"
+        if tree(target / path) != kmip["tree"]:
+            raise ValueError("unexpected libkmip source tree")
+        git(target, "rm", "-qr", "--cached", "--", path)
+        git(target, "update-index", "--add", "--cacheinfo", "160000", kmip["commit"], path)
+        if git(target, "write-tree").decode().strip() != kmip["parent_tree"]:
+            raise ValueError("pg_tde maintenance tree mismatch")
     delta = git(base, "diff-tree", "-p", "--no-renames", "--full-index", "--binary",
                 "--no-ext-diff", "--no-textconv", "--diff-algorithm=myers", left, right)
     with dest.open("xb") as stream, gzip.GzipFile(filename="", mode="wb", fileobj=stream, mtime=0) as zipped:
@@ -41,7 +52,7 @@ def archive(folder, path):
         raise SystemExit("tar failed")
 
 
-def freeze(key, spec, src, out, work):
+def freeze(key, spec, src, out, work, *, kmip=None):
     inputs = {}
     target = work / "target"
     origin = src / spec["origin"]
@@ -61,7 +72,16 @@ def freeze(key, spec, src, out, work):
         unpack(base, work / "base")
         inputs[base.name] = digest(base)
         delta = out / spec["delta"]
-        patch(work / "base", target, delta)
+        if "published_delta" in spec:
+            # Preserve the signed upstream gzip bytes. The replay below checks
+            # the resulting source against the independently exported tree.
+            published = src / spec["delta"]
+            if digest(published) != spec["published_delta"]:
+                raise ValueError(key + ": upstream patch checksum mismatch")
+            with published.open("rb") as source, delta.open("xb") as out_file:
+                shutil.copyfileobj(source, out_file)
+        else:
+            patch(work / "base", target, delta, kmip=kmip)
         inputs[delta.name] = digest(delta)
     elif "archive" in spec:
         base = out / spec["archive"]

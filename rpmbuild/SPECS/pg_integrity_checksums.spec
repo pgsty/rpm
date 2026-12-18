@@ -14,14 +14,14 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        2.9.2
-Release:        2PGSTY%{?dist}
+Version:        2.10.0
+Release:        1PGSTY%{?dist}
 Summary:        Physical and logical data checksums for PostgreSQL
 License:        PostgreSQL AND BSD-2-Clause
 URL:            https://github.com/VictorNagibator/pg_integrity_checksums
 Source0:        %{sname}-%{version}.tar.gz
-# Official archive: https://github.com/VictorNagibator/pg_integrity_checksums/archive/refs/tags/v2.9.2.tar.gz
-# SHA256: c5d5bb0a00a8e366c3b59f87bf82fce316822da4be24fd7acabd1bb531007e35
+# Official archive: https://github.com/VictorNagibator/pg_integrity_checksums/archive/refs/tags/v2.10.0.tar.gz
+# SHA256: 29b0b8acc87b739f90b187c0ec87cddb67e602f916ead687fed1de09e297370b
 
 BuildRequires:  gcc make
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
@@ -35,7 +35,7 @@ Requires:       postgresql%{pgmajorversion}-server
 Compute physical and logical checksums for pages, cells, rows, tables,
 indexes and databases. This is the renamed continuation of the SQL extension
 pg_checksums, unrelated to the PostgreSQL and PGDG command-line utilities.
-Follow upstream MIGRATION.md when moving from the old extension name.
+Follow upstream docs/upgrading.md when moving from the old extension name.
 
 %prep
 %setup -q -n %{sname}-%{version}
@@ -44,15 +44,15 @@ cp -p third_party/xxhash/LICENSE LICENSE.xxhash
 sed -n '1,/^ \*\//p' third_party/xxhash/xxhash.h >> LICENSE.xxhash
 
 %build
-PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} %{?_smp_mflags}
+PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} enable_rpath=no %{?_smp_mflags}
 
 %install
 rm -rf %{buildroot}
-PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} install DESTDIR=%{buildroot}
+PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} enable_rpath=no install DESTDIR=%{buildroot}
 
 %files
 %license LICENSE LICENSE.xxhash
-%doc README.md Changes MIGRATION.md
+%doc README.md Changes docs/upgrading.md
 %{pginstdir}/lib/%{pname}.so
 %{pginstdir}/share/extension/%{pname}.control
 %{pginstdir}/share/extension/%{pname}--*.sql
@@ -63,6 +63,9 @@ PATH=%{pginstdir}/bin:$PATH %{__make} %{with_llvm_arg} install DESTDIR=%{buildro
 %exclude /usr/lib/.build-id
 
 %changelog
+* Fri Dec 18 2026 Ruohang Feng <rh@vonng.com> - 2.10.0-1PGSTY
+- Update to 2.10.0 and install the renamed upstream upgrade guide.
+
 * Thu Nov 26 2026 Ruohang Feng <rh@vonng.com> - 2.9.2-2PGSTY
 - Correct the project license and ship the bundled xxHash license.
 

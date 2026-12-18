@@ -3,8 +3,10 @@
 %global pgversion 19.0
 %global ivoryversion 6.0
 %elif 0%{?pgmajorversion} == 18
-%global pgversion 18.6
-%global ivoryversion 5.6
+%global pgversion 18.7
+%global ivoryversion 5.7
+# IVORY_REL_5_STABLE at aa3bf9e36825659d45260a28dfc614da0008c090
+%global snapshot aa3bf9e36825
 %elif 0%{?pgmajorversion} == 17
 %global pgversion 17.6
 %global ivoryversion 4.6
@@ -17,7 +19,7 @@
 %else
 %{error:IvorySQL supports pgmajorversion 15 through 19}
 %endif
-%if 0%{?pgmajorversion} >= 18
+%if 0%{?pgmajorversion} == 19
 %global ivoryrelease 2
 %else
 %global ivoryrelease 1
@@ -41,7 +43,7 @@ Release:        %{ivoryrelease}PGSTY%{?dist}
 Summary:        IvorySQL %{ivoryversion} PostgreSQL %{pgmajorversion} kernel
 License:        Apache-2.0 AND PostgreSQL
 URL:            https://github.com/IvorySQL/IvorySQL
-Source0:        ivorysql-%{ivoryversion}.tar.gz
+Source0:        ivorysql-%{ivoryversion}%{?snapshot:-%{snapshot}}.tar.gz
 %if 0%{?pgmajorversion} == 15
 Patch0:         ivorysql-2.3-sequence-parser-mode.patch
 Patch2:         ivorysql-2.3-libxml.patch
@@ -181,7 +183,14 @@ getent passwd postgres >/dev/null 2>&1 || useradd -M -g postgres -r -d /var/lib/
 /sbin/ldconfig
 
 %changelog
+%if 0%{?pgmajorversion} == 18
+* Fri Dec 18 2026 Ruohang Feng <rh@vonng.com> - 5.7-1PGSTY
+- Update to IvorySQL 5.7 (PostgreSQL 18.7) from IVORY_REL_5_STABLE at aa3bf9e36825.
+
+* Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - 5.6-2PGSTY
+%else
 * Mon Dec 07 2026 Ruohang Feng <rh@vonng.com> - %{ivoryversion}-%{ivoryrelease}PGSTY
+%endif
 %if 0%{?pgmajorversion} >= 18
 - Use upstream version strings so the server banner identifies IvorySQL once.
 %else

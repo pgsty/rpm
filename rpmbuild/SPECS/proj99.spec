@@ -1,12 +1,12 @@
-# PGDG reference: https://dnf-srpms.postgresql.org/srpms/common/redhat/rhel-9-x86_64/proj99-9.9.0-1PGDG.rhel9.9.src.rpm
-# Upstream source SHA256: 791a0610547eeabb17006cfd49cdbd2034f3240f47ed5e88a1031811f4e2bcf3
+# PGDG reference: https://dnf-srpms.postgresql.org/srpms/common/redhat/rhel-9-x86_64/proj99-9.9.1-1PGDG.rhel9.9.src.rpm
+# Upstream source SHA256: 26b62002f5ab5c8b0ea77172b7dcff32e01a69b080e473f3a3b8bf2de5e23fc6
 %global	_vpath_builddir .
 %global sname proj
 
 %global projinstdir /usr/proj99
 
 Name:		%{sname}99
-Version:	9.9.0
+Version:	9.9.1
 Release:        1PGSTY%{?dist}
 Summary:	Cartographic projection software (PROJ)
 
@@ -115,5 +115,8 @@ popd
 %{projinstdir}/lib64/cmake/%{sname}4/*cmake
 
 %changelog
+* Fri Dec 18 2026 Ruohang Feng <rh@vonng.com> - 9.9.1-1PGSTY
+- Update to upstream PROJ 9.9.1.
+
 * Wed Nov 25 2026 Ruohang Feng <rh@vonng.com> - 9.9.0-1PGSTY
 - Package upstream PROJ 9.9.0.

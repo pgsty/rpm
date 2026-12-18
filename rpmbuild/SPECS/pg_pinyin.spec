@@ -23,13 +23,13 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	0.0.10
+Version:	0.0.11
 Release:	1PGSTY%{?dist}
 Summary:	Pinyin romanization and search helpers for PostgreSQL
-License:	MIT
+License:	MIT AND CC-BY-SA-4.0
 URL:		https://github.com/aiyou178/pg_pinyin
 Source0:	%{sname}-%{version}.tar.gz
-#           https://github.com/aiyou178/pg_pinyin/archive/refs/tags/v0.0.10.tar.gz
+#           https://github.com/aiyou178/pg_pinyin/archive/refs/tags/v0.0.11.tar.gz
 
 BuildRequires:	postgresql%{pgmajorversion}-devel >= %{pg_min_version}
 BuildRequires:	pgdg-srpm-macros >= 1.0.27
@@ -43,11 +43,12 @@ Pinyin romanization and search helpers for PostgreSQL.
 %setup -q -n %{sname}-%{version}
 
 %build
-export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.0}"
+export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.100.1}"
 export CARGO_PROFILE_RELEASE_DEBUG="${CARGO_PROFILE_RELEASE_DEBUG:-2}"
 export CARGO_PROFILE_RELEASE_STRIP="${CARGO_PROFILE_RELEASE_STRIP:-none}"
 cd %{_builddir}/%{sname}-%{version}
 export PATH=%{pginstdir}/bin:$HOME/.cargo/bin:$PATH
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-%{_builddir}/%{sname}-%{version}/target}"
 
 PGRX_VERSION=0.20.1
 CURRENT_PGRX=$(cargo pgrx --version 2>/dev/null | awk '{print $2}')
@@ -60,7 +61,7 @@ CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
 LOCK_SHA256=$(sha256sum Cargo.lock | awk '{print $1}')
 export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,--no-gc-sections"
 CARGO_NET_OFFLINE=true CARGO_NET_GIT_FETCH_WITH_CLI=true cargo pgrx package -v --no-default-features --features pg%{pgmajorversion} --pg-config %{pginstdir}/bin/pg_config
-EXT_DIR=target/release/%{pname}-pg%{pgmajorversion}/usr/pgsql-%{pgmajorversion}/share/extension
+EXT_DIR="$CARGO_TARGET_DIR"/release/%{pname}-pg%{pgmajorversion}/usr/pgsql-%{pgmajorversion}/share/extension
 cp -f %{pname}--*.sql "$EXT_DIR/"
 test "$LOCK_SHA256" = "$(sha256sum Cargo.lock | awk '{print $1}')" || {
 	echo "Cargo.lock changed during package" >&2
@@ -68,14 +69,15 @@ test "$LOCK_SHA256" = "$(sha256sum Cargo.lock | awk '{print $1}')" || {
 }
 
 %install
+TARGET_DIR="${CARGO_TARGET_DIR:-%{_builddir}/%{sname}-%{version}/target}"
 rm -rf %{buildroot}
 mkdir -p %{buildroot}%{pginstdir}/lib %{buildroot}%{pginstdir}/share/extension
-cp -a %{_builddir}/%{sname}-%{version}/target/release/%{pname}-pg%{pgmajorversion}/usr/pgsql-%{pgmajorversion}/lib/%{pname}.so                  %{buildroot}%{pginstdir}/lib/
-cp -a %{_builddir}/%{sname}-%{version}/target/release/%{pname}-pg%{pgmajorversion}/usr/pgsql-%{pgmajorversion}/share/extension/%{pname}.control %{buildroot}%{pginstdir}/share/extension/
-cp -a %{_builddir}/%{sname}-%{version}/target/release/%{pname}-pg%{pgmajorversion}/usr/pgsql-%{pgmajorversion}/share/extension/%{pname}*.sql    %{buildroot}%{pginstdir}/share/extension/
+cp -a "$TARGET_DIR"/release/%{pname}-pg%{pgmajorversion}/usr/pgsql-%{pgmajorversion}/lib/%{pname}.so                  %{buildroot}%{pginstdir}/lib/
+cp -a "$TARGET_DIR"/release/%{pname}-pg%{pgmajorversion}/usr/pgsql-%{pgmajorversion}/share/extension/%{pname}.control %{buildroot}%{pginstdir}/share/extension/
+cp -a "$TARGET_DIR"/release/%{pname}-pg%{pgmajorversion}/usr/pgsql-%{pgmajorversion}/share/extension/%{pname}*.sql    %{buildroot}%{pginstdir}/share/extension/
 
 %files
-%license LICENSE
+%license LICENSE sql/data/NOTICE.md sql/data/MIT-sources.txt sql/data/CC-BY-SA-*.txt
 %doc readme.md README.zh-CN.md
 %{pginstdir}/lib/%{pname}.so
 %{pginstdir}/share/extension/%{pname}.control
@@ -83,6 +85,9 @@ cp -a %{_builddir}/%{sname}-%{version}/target/release/%{pname}-pg%{pgmajorversio
 %exclude /usr/lib/.build-id
 
 %changelog
+* Fri Dec 18 2026 Ruohang Feng <rh@vonng.com> - 0.0.11-1PGSTY
+- Update to 0.0.11 and ship the embedded dictionary attribution and licenses.
+
 * Sat Dec 05 2026 Ruohang Feng <rh@vonng.com> - 0.0.10-1PGSTY
 - Update to 0.0.10 with upstream pgrx 0.20.1 and PostgreSQL 19 support.
 - Require the minimum PostgreSQL minor supported by this release.

@@ -20,17 +20,14 @@
 %endif
 
 Name:		groonga
-Version:	16.1.9
+Version:	16.2.0
 Release:	1PGSTY%{?dist}
 Summary:	An Embeddable Fulltext Search Engine
 
 Group:		Applications/Text
 License:	LGPLv2
 URL:		https://groonga.org/
-# Upstream v16.1.9 release-source, Package workflow run 49212448904.
-# https://github.com/groonga/groonga/actions/runs/49212448904/artifacts/16717558172
-# The tag archive lacks the bundled sources needed for an offline build.
-Source0:	groonga-%{version}.tar.gz
+Source0:	https://packages.groonga.org/source/groonga/groonga-%{version}.tar.gz
 
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-%(%{__id_u} -n)
 BuildRequires:	cmake >= 3.22
@@ -241,7 +238,7 @@ Munin plugins for Groonga
 %endif
 
 %prep
-echo "2b6e3e4fe5f796c2a3aa5289c66f08de3ffd534ff9291bcd6df46582e5819f8f  %{SOURCE0}" | sha256sum -c -
+echo "f5140ad3a75551e95b36bd1c14fe798cfef657b2c978d0912758b781fc279f1c  %{SOURCE0}" | sha256sum -c -
 %setup -q
 # Upstream ships Finder metadata in the vendored RapidJSON tests.
 rm -f vendor/rapidjson-1.1.0/bin/jsonschema/{remotes,tests,tests/draft4}/.DS_Store
@@ -547,6 +544,9 @@ done
 %endif
 
 %changelog
+* Fri Dec 18 2026 Ruohang Feng <rh@vonng.com> - 16.2.0-1PGSTY
+- Build the official Groonga 16.2.0 source distribution with Arrow Compute 26.0.1.
+
 * Tue Dec 15 2026 Ruohang Feng <rh@vonng.com> - 16.1.9-1PGSTY
 - Build the upstream 16.1.9 distribution with Arrow Compute 26.0.1.
 

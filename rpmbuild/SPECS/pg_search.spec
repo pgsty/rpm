@@ -2,7 +2,7 @@
 %global sname pg_search
 %global srcdir paradedb-%{version}
 %global pginstdir /usr/pgsql-%{pgmajorversion}
-%global rust_toolchain 1.100.0
+%global rust_toolchain 1.100.1
 %global pgrx_version 0.20.1
 
 %if 0%{?pgmajorversion} < 15 || 0%{?pgmajorversion} > 19
@@ -10,7 +10,7 @@
 %endif
 
 Name:		%{sname}_%{pgmajorversion}
-Version:	0.28.0
+Version:	0.28.2
 Release:	1PGSTY%{?dist}
 Summary:	Full text search over SQL tables using the BM25 algorithm
 License:	AGPL-3.0-or-later
@@ -80,7 +80,7 @@ export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
 export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,--no-gc-sections"
 
 cd %{pname}
-CARGO_NET_OFFLINE=true CARGO_NET_GIT_FETCH_WITH_CLI=true cargo pgrx package -v --no-default-features --features pg%{pgmajorversion} --pg-config %{pginstdir}/bin/pg_config
+CARGO_NET_OFFLINE=true CARGO_NET_GIT_FETCH_WITH_CLI=true cargo pgrx package -v --no-distrib-packages --no-default-features --features pg%{pgmajorversion} --pg-config %{pginstdir}/bin/pg_config
 cd ..
 LOCK_AFTER=$(sha256sum Cargo.lock | awk '{print $1}')
 if [ "$LOCK_BEFORE" != "$LOCK_AFTER" ]; then
@@ -105,6 +105,9 @@ cp -a $TARGET_DIR/release/%{pname}-pg%{pgmajorversion}/usr/pgsql-%{pgmajorversio
 %exclude /usr/lib/.build-id/*
 
 %changelog
+* Fri Dec 18 2026 Ruohang Feng <rh@vonng.com> - 0.28.2-1PGSTY
+- Update to 0.28.2 with Rust 1.100.1 and pgrx 0.20.1.
+
 * Wed Dec 09 2026 Ruohang Feng <rh@vonng.com> - 0.28.0-1PGSTY
 - Update to 0.28.0, enable PostgreSQL 19 and drop the pgvector requirement.
 

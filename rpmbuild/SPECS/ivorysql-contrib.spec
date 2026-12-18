@@ -14,7 +14,7 @@ Version:        %{ivoryversion}
 %if 0%{?rhel} == 8
 Release:        4PGSTY%{?dist}
 %else
-Release:        6PGSTY%{?dist}
+Release:        7PGSTY%{?dist}
 %endif
 Summary:        External extensions for IvorySQL 5 / PostgreSQL 18
 License:        Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-or-later AND ISC AND MIT AND PostgreSQL
@@ -71,8 +71,8 @@ BuildRequires:  pcre2-devel protobuf-c-devel xerces-c-devel
 BuildRequires:  groonga-devel >= 16.1.8-2PGSTY
 Requires:       groonga-libs >= 16.1.8-2PGSTY
 %else
-BuildRequires:  groonga-devel >= 16.1.9-1PGSTY
-Requires:       groonga-libs >= 16.1.9-1PGSTY
+BuildRequires:  groonga-devel >= 16.2.0-1PGSTY
+Requires:       groonga-libs >= 16.2.0-1PGSTY
 %endif
 BuildRequires:  hiredis-devel libcurl-devel msgpack-devel scws xxhash-devel
 
@@ -146,6 +146,9 @@ grep -Eq "^default_version[[:space:]]*=[[:space:]]*'?2[.]8'?" \
 %{pgbaseinstdir}
 
 %changelog
+* Fri Dec 18 2026 Ruohang Feng <rh@vonng.com> - 5.6-7PGSTY
+- Rebuild bundled PGroonga 4.1.1 against Groonga 16.2.0.
+
 * Tue Dec 15 2026 Ruohang Feng <rh@vonng.com> - 5.6-6PGSTY
 - Rebuild bundled PGroonga 4.1.1 against Groonga 16.1.9 on EL9 and EL10.
 

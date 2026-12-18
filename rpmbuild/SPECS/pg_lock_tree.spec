@@ -6,14 +6,14 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        1.5.2
+Version:        1.5.3
 Release:        1PGSTY%{?dist}
 Summary:        PostgreSQL lock wait trees and blocker history
 License:        PostgreSQL
 URL:            https://github.com/apjapj/pg_lock_tree
 Source0:        %{sname}-%{version}.tar.gz
-# https://github.com/apjapj/pg_lock_tree/archive/refs/tags/v1.5.2.tar.gz
-# SHA256: 1dddac6401634c1e273a0e7e6cf0f54eaa6bda4103d66a7ddf9f58db823faf86
+# https://github.com/apjapj/pg_lock_tree/archive/refs/tags/v1.5.3.tar.gz
+# SHA256: 40e5bbb75c24c560e24e65ac1acf313850b83361a24fba28217ecf2d7201e62e
 BuildArch:      noarch
 Requires:       postgresql%{pgmajorversion}-server
 
@@ -37,5 +37,8 @@ install -m 0644 %{sname}.control %{sname}--*.sql %{buildroot}%{pginstdir}/share/
 %{pginstdir}/share/extension/%{sname}--*.sql
 
 %changelog
+* Fri Dec 18 2026 Ruohang Feng <rh@vonng.com> - 1.5.3-1PGSTY
+- Update to 1.5.3 with prepared transaction lock tree fixes.
+
 * Sat Dec 12 2026 Ruohang Feng <rh@vonng.com> - 1.5.2-1PGSTY
 - Package pg_lock_tree for PostgreSQL 15 through 19.

@@ -14,15 +14,14 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        0.2.0
+Version:        0.3.0
 Release:        1PGSTY%{?dist}
 Summary:        Approximate nearest neighbor search with the PRISM index
 License:        PostgreSQL
 URL:            https://github.com/timescale/pg_vectorsearch
 Source0:        https://github.com/timescale/pg_vectorsearch/releases/download/v%{version}/%{sname}-%{version}.tar.gz
 Patch0:         pg_vectorsearch-0.2.0-rpath.patch
-Patch1:         pg_vectorsearch-0.2.0-clang15-atomics.patch
-Patch2:         pg_vectorsearch-0.2.0-llvm15-ifunc.patch
+Patch1:         pg_vectorsearch-0.2.0-llvm15-ifunc.patch
 
 %if 0%{?rhel} == 8
 # EL8 ships GCC 8 and Meson 0.58. Use a supported compiler and a pinned,
@@ -62,7 +61,6 @@ pgvector for standalone use. This upstream alpha release is for evaluation.
 %endif
 %patch0 -p1
 %patch1 -p1
-%patch2 -p1
 
 %build
 %set_build_flags
@@ -145,6 +143,9 @@ chmod 0755 %{buildroot}%{pginstdir}/lib/%{pname}.so
 %endif
 
 %changelog
+* Fri Dec 18 2026 Ruohang Feng <rh@vonng.com> - 0.3.0-1PGSTY
+- Update to 0.3.0 and drop the upstreamed Clang 15 atomic initialization fix.
+
 * Sat Nov 21 2026 Ruohang Feng <rh@vonng.com> - 0.2.0-1PGSTY
 - Update to upstream 0.2.0 for PostgreSQL 18 and 19.
 - Follow the upstream unversioned library name and include its SQL upgrade script.

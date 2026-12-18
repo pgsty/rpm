@@ -6,14 +6,13 @@
 %endif
 
 Name:           %{sname}_%{pgmajorversion}
-Version:        3.7.1
+Version:        3.8.0
 Release:        1PGSTY%{?dist}
 Summary:        Protocol Buffers logical decoding output plugin
 License:        MIT
 URL:            https://github.com/debezium/postgres-decoderbufs
-Source0:        decoderbufs-3.7.1.tar.gz
-Patch0:        decoderbufs-3.7.1-pg19-compat.patch
-# https://github.com/debezium/postgres-decoderbufs/tree/v3.7.1.Final
+Source0:        decoderbufs-%{version}.tar.gz
+# https://github.com/debezium/postgres-decoderbufs/tree/v3.8.0.Final
 
 BuildRequires:  postgresql%{pgmajorversion}-devel pgdg-srpm-macros >= 1.0.27
 BuildRequires:  gcc make protobuf-c-devel pkgconfig
@@ -31,15 +30,14 @@ BuildRequires:  llvm-devel >= 19.0 clang-devel >= 19.0
 Decoderbufs serializes PostgreSQL logical changes as Protocol Buffers for Debezium.
 
 %prep
-%setup -q -n postgres-decoderbufs-3.7.1.Final
-%patch -P 0 -p1
+%setup -q -n %{sname}-%{version}.Final
 
 %build
-PATH=%{pginstdir}/bin:$PATH %{__make} %{?_smp_mflags}  %{with_llvm_arg}
+PATH=%{pginstdir}/bin:$PATH %{__make} %{?_smp_mflags}  %{with_llvm_arg} enable_rpath=no
 
 %install
 rm -rf %{buildroot}
-PATH=%{pginstdir}/bin:$PATH %{__make}  %{with_llvm_arg} install DESTDIR=%{buildroot}
+PATH=%{pginstdir}/bin:$PATH %{__make}  %{with_llvm_arg} enable_rpath=no install DESTDIR=%{buildroot}
 rm -rf %{buildroot}%{pginstdir}/doc/extension
 
 %files
@@ -53,6 +51,9 @@ rm -rf %{buildroot}%{pginstdir}/doc/extension
 %endif
 
 %changelog
+* Fri Dec 18 2026 Ruohang Feng <rh@vonng.com> - 3.8.0-1PGSTY
+- Update to 3.8.0.Final with upstream PostgreSQL 19 support.
+
 * Sat Nov 21 2026 Ruohang Feng <rh@vonng.com> - 3.7.1-1PGSTY
 - Update to upstream 3.7.1.
 

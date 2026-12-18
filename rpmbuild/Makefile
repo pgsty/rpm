@@ -1433,10 +1433,19 @@ ivorysql: ivorysql-19
 ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19:
 	QA_RPATHS=3 ./build ivorysql $(patsubst ivorysql-%,%,$@)
 
+# The PG18 vectorscale and PG19 anon builds use different cargo-pgrx releases.
+ivorysql-18-contrib: IVORY_HOME = $(IVORYSQL_HOME_18)
+ivorysql-19-contrib: IVORY_HOME = $(IVORYSQL_HOME_19)
 ivorysql-contrib:
-	QA_RPATHS=3 ./build ivorysql-contrib 18
+	$(MAKE) ivorysql-18-contrib
+	$(MAKE) ivorysql-19-contrib
 
-ivorysql-all: ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-contrib ivorysql-19
+ivorysql-18-contrib ivorysql-19-contrib:
+	$(if $(IVORY_HOME),env RUSTUP_HOME="$${RUSTUP_HOME:-$$HOME/.rustup}" HOME="$(IVORY_HOME)" \
+		CARGO_HOME="$(IVORY_HOME)/.cargo" PATH="$(IVORY_HOME)/.cargo/bin:$$PATH") \
+		QA_RPATHS=3 ./build ivorysql-contrib $(patsubst ivorysql-%-contrib,%,$@)
+
+ivorysql-all: ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19 ivorysql-contrib
 
 pgtde: pgtde-18
 babelfish: babelfish-17
@@ -1565,7 +1574,7 @@ rm-srpm:
 	pg_redis_pubsub kafka_fdw firebird_fdw aws_s3 documentdb pg_projection session_variable \
 	db2fce spat pgl_ddl_deploy wal2mongo pglogical_ticker logical_ddl pg_failover_slots db_migrator libpgfeutils \
 	libpgfeutils-install pgactive pgclone pgmqtt decoder_raw mimeo pg_bulkload postgresbson neon pdu \
-	pgdog pgdog-install pg_adhoc pg_filedump ivorysql ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19 ivorysql-contrib ivorysql-all agensgraph zlog polarstore polardb \
+	pgdog pgdog-install pg_adhoc pg_filedump ivorysql ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19 ivorysql-contrib ivorysql-18-contrib ivorysql-19-contrib ivorysql-all agensgraph zlog polarstore polardb \
 	pgtde pgtde-18 pgtde-19 pgedge pgedge-15 pgedge-16 pgedge-17 pgedge-18 pgedge-19 antlr4 babelfish babelfish-17 babelfish-18 babelfish-19 orioledb \
 	orioledb-16 orioledb-17 orioledb-18 orioledb-all cloudberry cloudberry-backup cloudberry-pxf \
 	ls-rpm ls-srpm rm-rpm rm-srpm

@@ -1,0 +1,192 @@
+{
+  "version": "6.0",
+  "gzip_mtime": 1797605292,
+  "projects": {
+    "age": [
+      "age-PG19-d03d1cb07aab.tar.gz",
+      "eda282bf6024679c38c58dc69b7258311cdead9fd251ac8c71d9727c2e3d0232"
+    ],
+    "anon": [
+      "postgresql_anonymizer-3.4.0.tar.gz",
+      "bf37fa28e61a459d0dbfe1f7bfa15a949a3a80e07cbfc673d636e334cf55d3dd"
+    ],
+    "ddlx": [
+      "pgddl-0.32.tar.gz",
+      "81e915b533df25db22423f93b1cb6897dd728e9069152dc3cef471e5b76ece40"
+    ],
+    "http": [
+      "pgsql-http-1.7.2.tar.gz",
+      "7e0665b4cb529d2006371809502bba3a9bf2301177b50354f3b1d0c74cca1c1e"
+    ],
+    "pg_bigm": [
+      "pg_bigm-1.2-20261118.tar.gz",
+      "7bd01796351ade57f8faad1587be27cfaa0a5785f3d6cadc36631a4abaa0ec09"
+    ],
+    "pg_cron": [
+      "pg_cron-1.6.8.tar.gz",
+      "c19ab9bb35406c60fb51ecda993737c083850abe424acb6c1030439d00a1f8e4"
+    ],
+    "pg_curl": [
+      "pg_curl-2.5.0.tar.gz",
+      "9069819503d80eef660575f06e22e2a627e519481c79b4d22307a4d4e6a87fd4"
+    ],
+    "pg_hint_plan": [
+      "pg_hint_plan-REL19_1_9_0.tar.gz",
+      "dec53df4a4a1119adcacdbb324859639c7105ee93dca7b499b3b1c6669386383"
+    ],
+    "pg_jieba": [
+      "ivy_jieba-d0ffac8.tar.gz",
+      "82cba87fa47a571668e0e345e0e3d4768709cce31d1757c06cf7c1ca7f9105ea"
+    ],
+    "pg_partman": [
+      "pg_partman-5.5.1.tar.gz",
+      "03671eb27a0dc0056a3eacf1435c0e2651dfb4d32d235fb3075e066106f68a9b"
+    ],
+    "pg_profile": [
+      "pg_profile-4.16.tar.gz",
+      "a3f8e8cffdb6b79b2779c5067384f8211804079f164947702dcd2ec1d218f16b"
+    ],
+    "pg_readonly": [
+      "pg_readonly-1.0.6.tar.gz",
+      "6b2d0230cb0f8f7cd75440611fb848372a498d090bd8e3d1097a7b94e0f4573a"
+    ],
+    "pg_repack": [
+      "percona-pg_repack-1.5.3.tar.gz",
+      "891782f7dbac6496ac5f1cd523583215e0652371795a46fe85d20f438b849a01"
+    ],
+    "pg_show_plans": [
+      "pg_show_plans-2.1.8.tar.gz",
+      "709ef4f8ebf0173494a5c746a303da4714d743a27bd09c4a4773f84bfebd38a4"
+    ],
+    "pg_stat_monitor": [
+      "pg_stat_monitor-2.4.1.tar.gz",
+      "7241e6dfe10bb6e990ca768ffb955a7352301ec98b772c0b051a8e9297bf7d10"
+    ],
+    "pg_textsearch": [
+      "pg_textsearch-1.6.0.tar.gz",
+      "356244be92ff10caa9669d41e313724ba1d94dd0542fd0da8432e95ef9b7f8fd"
+    ],
+    "pg_track_settings": [
+      "pg_track_settings-2.1.2.tar.gz",
+      "80edae0563bcdbe2b74034836cf2a567c8d39d18a3357eb4277ae3629512bd90"
+    ],
+    "pgagent": [
+      "pgagent-4.2.3.tar.gz",
+      "d4af82e8b4063aa1ca9c407562a3bbc9c9951353538f83d82a7e523f40276388"
+    ],
+    "pgaudit": [
+      "pgaudit-19.0.tar.gz",
+      "92a54b2c0b62d60f6dfc91fa5e99ca5b74dac327d5e4fee4b100624e9caff9bd"
+    ],
+    "pgroonga": [
+      "pgroonga-4.1.1.tar.gz",
+      "2cf255a8f8186138a44ea60d45a579aec1147a33b11785c2b77a186ebe443d91"
+    ],
+    "pgrouting": [
+      "pgrouting-4.0.3.tar.gz",
+      "1cbf127cc3d73a7244ccc6ce1c47afb464e14628495ae3da1f9326f957351317"
+    ],
+    "pgtt": [
+      "pgtt-4.6.tar.gz",
+      "9d70ebaa0ef091990dd6ec1446e0e7b894507718249cbf07eaaedf384b66bcbe"
+    ],
+    "plpgsql_check": [
+      "plpgsql_check-2.11.3.tar.gz",
+      "f13dd29b93d16c917d7c46e0cf0c3b1fb8254cfa5d6e32e420a9ac10d450193a"
+    ],
+    "postgis": [
+      "postgis-3.7.0.tar.gz",
+      "832bbf50f2b6f57fab053bc9676b3bfe641e5bf966cdcb28c7926f8d4b3c5e04"
+    ],
+    "redis_fdw": [
+      "redis_fdw-2.0+git20260808.ff37a7c8.tar.gz",
+      "2fb0ee3020e8979c0bb83110a99f9341c482250843599066dd79f47efde348d0"
+    ],
+    "set_user": [
+      "set_user-4.3.0.tar.gz",
+      "5c228557f8ced7ee30fd869aecfca7644b19353daae93589125433504474d9fb"
+    ],
+    "system_stats": [
+      "system_stats-4.0.tar.gz",
+      "6a2cec1f9551a75a7439830d7dad4ab1c285a0ecfaec52393856d636f83b2575"
+    ],
+    "wal2json": [
+      "wal2json-2.7.tar.gz",
+      "e6c12d02dc32e4d610dce33ee52ea85a54e12a563e79c4844508b6c061ff07a1"
+    ],
+    "zhparser": [
+      "zhparser-2.3.tar.gz",
+      "96fe19f1b72c922eab19ecfc305384381562ff840da4d3b77452e21fefe8f0d2"
+    ]
+  },
+  "controls": [
+    "age",
+    "anon",
+    "ddlx",
+    "http",
+    "pg_bigm",
+    "pg_cron",
+    "pg_curl",
+    "pg_hint_plan",
+    "pg_jieba",
+    "pg_partman",
+    "pg_profile",
+    "pg_readonly",
+    "pg_repack",
+    "pg_show_plans",
+    "pg_stat_monitor",
+    "pg_textsearch",
+    "pg_track_settings",
+    "pgagent",
+    "pgaudit",
+    "pgroonga",
+    "pgroonga_database",
+    "pgrouting",
+    "pgtt",
+    "plpgsql_check",
+    "postgis",
+    "postgis_raster",
+    "postgis_sfcgal",
+    "postgis_topology",
+    "redis_fdw",
+    "set_user",
+    "system_stats",
+    "zhparser"
+  ],
+  "modules": [
+    "age.so",
+    "anon.so",
+    "http.so",
+    "libpgrouting-4.0.so",
+    "pg_bigm.so",
+    "pg_cron.so",
+    "pg_curl.so",
+    "pg_hint_plan.so",
+    "pg_jieba.so",
+    "pg_partman_bgw.so",
+    "pg_readonly.so",
+    "pg_repack.so",
+    "pg_show_plans.so",
+    "pg_stat_monitor.so",
+    "pg_textsearch.so",
+    "pgaudit.so",
+    "pgroonga.so",
+    "pgroonga_check.so",
+    "pgroonga_crash_safer.so",
+    "pgroonga_database.so",
+    "pgroonga_standby_maintainer.so",
+    "pgroonga_wal_applier.so",
+    "pgroonga_wal_resource_manager.so",
+    "pgtt.so",
+    "plpgsql_check.so",
+    "postgis-3.so",
+    "postgis_raster-3.so",
+    "postgis_sfcgal-3.so",
+    "postgis_topology-3.so",
+    "redis_fdw.so",
+    "set_user.so",
+    "system_stats.so",
+    "wal2json.so",
+    "zhparser.so"
+  ]
+}

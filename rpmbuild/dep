@@ -63,7 +63,10 @@ esac
 # Parse PostgreSQL versions (default to 16 if none provided)
 VERSIONS=""
 if [ $# -eq 0 ]; then
-    VERSIONS="16"
+    case "$EXTENSION_NAME" in
+        ivorysql-contrib) VERSIONS="18" ;;
+        *) VERSIONS="16" ;;
+    esac
 else
     # Validate versions
     VALID_VERSIONS="15 16 17 18 19"
